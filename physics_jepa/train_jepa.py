@@ -40,6 +40,14 @@ if __name__ == "__main__":
     
     cfg.model.objective = "jepa"
 
+    # Seed everything with 42 (model init, data shuffling, loss shuffling, dataloader workers).
+    import random
+    import numpy as np
+    import torch
+    random.seed(42)
+    np.random.seed(42)
+    torch.manual_seed(42)  # also seeds all CUDA devices
+
     print(OmegaConf.to_yaml(cfg, resolve=True))
 
     trainer = JepaTrainer(cfg)

@@ -119,13 +119,24 @@ class Trainer:
         if not self.is_iterable_dataset:
             distprint(f"starting to train w/ {len(self.train_loader)} batches per device", local_rank=self.rank)
 
-        date_str = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-        out_path = Path(self.cfg.out_path) / f"{run_name}_{date_str}"
+        # Fixed run dir (no timestamp) so a requeued job finds its own checkpoint.
+        out_path = Path(self.cfg.out_path) / run_name
+        ckpt_path = out_path / "last.pt"
+        start_epoch = 0
+        if ckpt_path.exists():
+            ckpt = torch.load(ckpt_path, map_location=f"cuda:{self.rank}")
+            for component, state in zip(model_components, ckpt["model"]):
+                component.load_state_dict(state)
+            optimizer.load_state_dict(ckpt["optimizer"])
+            if lr_scheduler is not None and ckpt.get("lr_scheduler") is not None:
+                lr_scheduler.load_state_dict(ckpt["lr_scheduler"])
+            start_epoch = ckpt["epoch"] + 1
+            distprint(f"resumed from {ckpt_path}, starting at epoch {start_epoch}", local_rank=self.rank)
 
         if self.rank == 0:
-            epochs = tqdm(range(self.train_cfg.num_epochs))
+            epochs = tqdm(range(start_epoch, self.train_cfg.num_epochs))
         else:
-            epochs = range(self.train_cfg.num_epochs)
+            epochs = range(start_epoch, self.train_cfg.num_epochs)
 
         for epoch in epochs:
             if self.train_cfg.get("not_from_embeddings", False): # compute embeddings at each epoch
@@ -212,6 +223,17 @@ class Trainer:
                     OmegaConf.save(self.cfg, cfg_path)
                 for i, component in enumerate(model_components):
                     torch.save(component.state_dict(), out_path / f"{component.__class__.__name__}_{epoch}.pth")
+
+            # Restart checkpoint every epoch (spot instances can be preempted at any time).
+            if self.rank == 0:
+                out_path.mkdir(parents=True, exist_ok=True)
+                torch.save({
+                    "epoch": epoch,
+                    "model": [component.state_dict() for component in model_components],
+                    "optimizer": optimizer.state_dict(),
+                    "lr_scheduler": lr_scheduler.state_dict() if lr_scheduler is not None else None,
+                }, out_path / "last.pt.tmp")
+                os.replace(out_path / "last.pt.tmp", ckpt_path)  # atomic: never leaves a half-written last.pt
 
         distprint(f"all checkpoints saved to {out_path}", local_rank=self.rank)
 
