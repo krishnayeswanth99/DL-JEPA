@@ -1,0 +1,33 @@
+# Team notes
+
+Working notes for the DL Fall 2026 final project: designing an anti-collapse
+criterion for a JEPA trained on The Well's `active_matter` dataset.
+
+These notes are kept separate from the baseline code. To diff only code
+against the untouched baseline, exclude this folder:
+
+```bash
+git diff baseline -- . ':!docs'
+```
+
+## Contents
+
+| File | What it covers |
+|---|---|
+| [dataset.md](dataset.md) | How `active_matter` is generated (physics, equations, parameters, initial conditions), what is stored, and how the baseline loader turns it into training samples |
+
+## Conventions
+
+Every factual claim carries a source tag, so the report only cites what was checked:
+
+| Tag | Meaning |
+|---|---|
+| **[card]** | The Well dataset card: `PolymathicAI/the_well`, `datasets/active_matter/README.md` |
+| **[gen]** | Public generator script: `SuryanarayanaMK/Learning_closures`, `Kinetic_simulations.py` |
+| **[code]** | This repo, with file and line |
+| **[brief]** | Course project brief (`project-2.pdf`) |
+| **[inferred]** | Our reasoning from the sources above; plausible but not directly confirmed |
+| **[unverified]** | From memory or the literature; check before relying on it or citing it |
+
+Add an entry under "Open questions" in the relevant file when something needs checking,
+and move it into the main text (with a source tag) once it is confirmed.
