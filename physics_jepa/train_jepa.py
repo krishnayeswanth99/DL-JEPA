@@ -48,6 +48,11 @@ if __name__ == "__main__":
     np.random.seed(42)
     torch.manual_seed(42)  # also seeds all CUDA devices
 
+    # Reproducibility record: log the seed (fixed 42 above; cudnn runs in
+    # benchmark mode, so bitwise determinism is not enforced — runs with the
+    # same seed are statistically equivalent, not bit-identical).
+    print(f"seed: 42 (random/numpy/torch, dataloader workers derive from torch.initial_seed())")
+
     print(OmegaConf.to_yaml(cfg, resolve=True))
 
     trainer = JepaTrainer(cfg)
