@@ -50,7 +50,7 @@ ft:
   lr: 1e-3
   weight_decay: 0.01
   noise_std: 0.0
-  run_name: "activematter-noanti-FT"
+  run_name: "activematter-jepa-noanti-FT"
   distributed: false
 
 out_path: "/scratch/${oc.env:USER}/fall26/checkpoints"
