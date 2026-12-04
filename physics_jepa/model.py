@@ -193,12 +193,19 @@ class BCS(torch.nn.Module):
         self.step += 1
         return sum(self.epps_pulley(v).mean() for v in views_A) / len(views)
 
-def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024):
-    bcs = BCS(num_slices=num_slices)
+_BCS_CACHE = {}
 
-    # Flatten to (N, C) where N = B*T*H*W
-    x = rearrange(x, 'b c t h w -> b (t h w c)')
-    y = rearrange(y, 'b c t h w -> b (t h w c)')
+def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024):
+    # Reuse one BCS object so its step counter advances and every call draws new random directions
+    # (a fresh BCS per call always had step=0, i.e. the same 1024 directions forever).
+    if num_slices not in _BCS_CACHE:
+        _BCS_CACHE[num_slices] = BCS(num_slices=num_slices)
+    bcs = _BCS_CACHE[num_slices]
+
+    # Flatten to (N, C) where N = B*T*H*W: every spatial location is a sample, as in vicreg_loss_3d.
+    # (Flattening each sample to one vector left only B=8 points per step for the Gaussian test.)
+    x = rearrange(x, 'b c t h w -> (b t h w) c')
+    y = rearrange(y, 'b c t h w -> (b t h w) c')
 
     sim_loss = F.mse_loss(x, y)
     bcs_loss = bcs(x, y)
