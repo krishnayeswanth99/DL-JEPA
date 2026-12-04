@@ -226,6 +226,14 @@ class Trainer:
 
             # Restart checkpoint every epoch (spot instances can be preempted at any time).
             if self.rank == 0:
+                if torch.cuda.is_available():
+                    # Peak GPU memory since process start (cumulative; last epoch's print = run peak).
+                    for gi in range(torch.cuda.device_count()):
+                        distprint(
+                            f"cuda:{gi} peak allocated: {torch.cuda.max_memory_allocated(gi) / 2**20:.0f} MiB, "
+                            f"peak reserved: {torch.cuda.max_memory_reserved(gi) / 2**20:.0f} MiB",
+                            local_rank=self.rank,
+                        )
                 out_path.mkdir(parents=True, exist_ok=True)
                 torch.save({
                     "epoch": epoch,
