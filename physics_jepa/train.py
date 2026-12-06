@@ -167,6 +167,8 @@ class Trainer:
                 if i % grad_accum_steps == 0:
                     optimizer.step()
                     optimizer.zero_grad(set_to_none=True)
+                    if hasattr(loss_fn, "reset_queue"):
+                        loss_fn.reset_queue()  # Pooled Slow SVReg: pooled queue holds one accumulation window
 
                     # Set learning rate from schedule
                     if lr_scheduler is not None:
@@ -277,6 +279,8 @@ class Trainer:
 
         for component in model_components:
             component.eval()
+        if hasattr(loss_fn, "reset_queue"):
+            loss_fn.reset_queue()  # keep train and val rows apart in the Pooled Slow SVReg queue
 
         val_losses_dict = defaultdict(list)
         for i, batch in enumerate(self.val_loader):
@@ -293,6 +297,8 @@ class Trainer:
                     break
             del batch, pred
 
+        if hasattr(loss_fn, "reset_queue"):
+            loss_fn.reset_queue()
         torch.cuda.empty_cache()
         gc.collect()
 
@@ -374,6 +380,22 @@ class Trainer:
             from .model import vicreg_loss_bcs
             from functools import partial
             loss_fn = partial(vicreg_loss_bcs, sim_coeff=self.train_cfg.sim_coeff, bcs_coeff=self.train_cfg.bcs_coeff, num_slices=self.train_cfg.num_slices)
+        elif 'loss' in self.cfg.model and self.cfg.model.loss == 'pooled_slow_svreg':
+            from .pooled_slow_svreg import PooledSlowSVRegLoss
+            sv = self.train_cfg.get("pooled_slow_svreg", {})
+            loss_fn = PooledSlowSVRegLoss(
+                sim_coeff=self.train_cfg.sim_coeff,
+                lam_tok=sv.get("lam_tok", 10.0),
+                lam_glob=sv.get("lam_glob", 10.0),
+                beta=sv.get("beta", 1.0),
+                gamma_tok=sv.get("gamma_tok", 1.0),
+                gamma_glob=sv.get("gamma_glob", 0.5),
+                num_dirs=sv.get("num_dirs", 512),
+                num_slow=sv.get("num_slow", 16),
+                queue_rows=sv.get("queue_rows", 512),
+                min_glob_rows=sv.get("min_glob_rows", 128),
+            )
+            distprint(f"using Pooled Slow SVReg loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
 
         if self.world_size > 1:
             for component in model_components:
