@@ -24,8 +24,21 @@ burst cluster, so on the cluster the short form is enough:
   #      --data-dir $THE_WELL_DATA_DIR/active_matter (else /scratch/$USER/data/active_matter)
   #      --out /scratch/$USER/fall26/eval/<ckpt-dir name>
 
+  #    extract also writes <out>/<run-name>.npz, the input file for the
+  #    official scorer score.py (all splits, stride 1). Skip with --no-score-npz.
+
   # 2) fit and score the linear probe and kNN on the cached features
   python eval_probe.py probe --features /scratch/$USER/fall26/eval/<ckpt-dir name>
+  #    results.json -> "score_protocol" / summary.score_*: same Ridge + kNN grid
+  #    as score.py (headline numbers). The SGD head and the wide kNN grid are
+  #    kept as diagnostics.
+
+  # 2b) official numbers: run the unmodified score.py on the exported file
+  python score.py --data $THE_WELL_DATA_DIR/active_matter <out>/<run-name>.npz
+  #    (add --test once per final model and keep the receipt line)
+
+  # build the score.py file from features extracted earlier (no GPU)
+  python eval_probe.py score-npz --features /scratch/$USER/fall26/eval/<ckpt-dir name>
 
   # sanity check of the whole pipeline on fake data, no dataset needed
   python eval_probe.py selftest --repo /scratch/$USER/DL-JEPA
@@ -54,6 +67,13 @@ import torch.nn.functional as F
 
 TARGETS = ("alpha", "zeta")  # fixed column order everywhere in this file
 SEED = 42  # project rule: seed everything with 42
+# Official scorer (score.py) protocol: closed-form Ridge over this lambda grid and
+# uniform Euclidean kNN over this k grid, both on train-z-scored features and labels,
+# each chosen by mean val MSE. Reported as results["score_protocol"] (headline numbers).
+SCORE_PENALTIES = (1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0)
+SCORE_KS = (5, 10, 20, 50)
+SCORE_MAX_DIM = 1024  # score.py rejects embeddings wider than this
+TRAJ_BASE = 100_000   # traj id stored in the feature files = fid * TRAJ_BASE + obj
 
 _USER = os.environ.get("USER") or os.environ.get("LOGNAME") or "unknown"
 _SCRATCH = f"/scratch/{_USER}"
@@ -465,10 +485,90 @@ def cmd_extract(args):
         "ckpt_dir": str(ckpt_dir), "encoder_path": str(enc_path), "num_frames": num_frames,
         "stride": stride, "resolution": resolution, "pooling": args.pooling, "amp": args.amp,
         "seed": args.seed, "targets": TARGETS, "n_encoder_params": n_params, "counts": counts,
-        "input_noise": 0.0,
+        "input_noise": 0.0, "data_dir": str(args.data_dir),
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
     print(f"saved features to {out}")
+    if args.no_score_npz:
+        return
+    if set(args.splits) != {"train", "val", "test"} or stride != 1:
+        print("score.py file not written: it needs train, val and test extracted with stride 1", flush=True)
+        return
+    write_score_npz(out, args.data_dir, args.score_npz or default_score_npz_path(out), num_frames)
+
+
+# =============================================================================
+# Export for the official scorer (score.py). score.py itself is never modified.
+# =============================================================================
+
+def default_score_npz_path(feat_dir: Path) -> Path:
+    """<features>/<run-name>.npz. score.py prints the file name in its table and
+    receipt, so it is named after the run (e.g. vicreg.npz), not the long run dir."""
+    name = Path(feat_dir).name
+    name = name[len(RUN_DIR_PREFIX):] if name.startswith(RUN_DIR_PREFIX) else name
+    return Path(feat_dir) / f"{name or 'features'}.npz"
+
+
+def write_score_npz(feat_dir, data_dir, out_path, num_frames: int | None = None) -> Path:
+    """
+    Converts <feat_dir>/{train,val,test}.npz (feats, labels, traj, t0) into the
+    single file score.py expects:
+        X_<split> (N, d) float32, y_<split> (N, 2) raw alpha/zeta,
+        ids_<split> "<hdf5 file name>:<object>:<t0>" (unicode), num_frames (int).
+    The HDF5 files are listed exactly as ActiveMatterWindows and score.py list
+    them (sorted rglob of *.h5 + *.hdf5), so fid in traj maps to the same file.
+    score.py re-checks every id and label, so a mistake here makes it refuse
+    the file rather than score it wrongly.
+    """
+    feat_dir, out_path = Path(feat_dir), Path(out_path)
+    meta_p = feat_dir / "meta.json"
+    meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
+    if num_frames is None:
+        if "num_frames" not in meta:
+            raise ValueError("num_frames unknown: no meta.json in the features dir, pass --num-frames")
+        num_frames = int(meta["num_frames"])
+    elif "num_frames" in meta and int(meta["num_frames"]) != int(num_frames):
+        raise ValueError(f"num_frames {num_frames} but meta.json says {meta['num_frames']}")
+    if int(meta.get("stride", 1)) != 1:
+        raise ValueError("score.py needs every stride-1 window; re-extract with --stride 1")
+
+    out = {"num_frames": np.int64(num_frames)}
+    for split in ("train", "val", "test"):
+        d = np.load(feat_dir / f"{split}.npz", allow_pickle=False)
+        X, y, traj, t0 = d["feats"], d["labels"], d["traj"], d["t0"]
+        folder = Path(data_dir) / "data" / ("valid" if split == "val" else split)
+        names = [p.name for p in sorted(list(folder.rglob("*.h5")) + list(folder.rglob("*.hdf5")))]
+        if not names:
+            raise FileNotFoundError(f"no HDF5 files under {folder}")
+        if len(set(names)) != len(names):
+            raise ValueError(f"{split}: duplicate HDF5 file names, ids 'file:object:t0' would be ambiguous")
+        fid, obj = traj // TRAJ_BASE, traj % TRAJ_BASE
+        if int(fid.max()) >= len(names):
+            raise ValueError(f"{split}: features reference file #{int(fid.max())} but only {len(names)} files "
+                             f"under {folder}; is --data-dir the folder used for extraction?")
+        if X.ndim != 2 or X.shape[1] > SCORE_MAX_DIM:
+            raise ValueError(f"{split}: feats shape {X.shape}, score.py needs N x d with d <= {SCORE_MAX_DIM}")
+        ids = np.array([f"{names[f]}:{o}:{t}" for f, o, t in zip(fid, obj, t0)], dtype=str)
+        if len(set(ids.tolist())) != len(ids):
+            raise ValueError(f"{split}: duplicate windows in the features")
+        out[f"X_{split}"] = X.astype(np.float32)
+        out[f"y_{split}"] = y.astype(np.float64)
+        out[f"ids_{split}"] = ids
+        print(f"  score.py [{split}] {len(ids)} rows, d={X.shape[1]}, e.g. {ids[0]}", flush=True)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(out_path, **out)
+    print(f"wrote score.py input {out_path} (num_frames={num_frames})", flush=True)
+    return out_path
+
+
+def cmd_score_npz(args):
+    fdir = Path(args.features)
+    data_dir = args.data_dir
+    if data_dir is None:
+        meta_p = fdir / "meta.json"
+        data_dir = json.loads(meta_p.read_text()).get("data_dir") if meta_p.exists() else None
+        data_dir = data_dir or DEFAULT_DATA_DIR
+    write_score_npz(fdir, data_dir, args.out or default_score_npz_path(fdir), args.num_frames)
 
 
 # =============================================================================
@@ -545,6 +645,27 @@ def knn_predict(Xtr, Ytr, Xq, k, metric, weighting, chunk=2048):
         else:
             preds.append(nb.mean(1))
     return torch.cat(preds)
+
+
+def score_protocol(T: dict) -> dict:
+    """Same read-outs and selection as the official score.py, on the same
+    standardised tensors: Ridge (unpenalised bias, equivalent to sklearn's
+    Ridge with fit_intercept) and uniform Euclidean kNN, picked by mean val MSE.
+    Use these numbers in the report; the SGD head and the wider kNN grid below
+    are diagnostics."""
+    Xtr, Ytr = T["train"]
+    Xva, Yva = T["val"]
+    out = {}
+    fits = {lam: ridge_closed_form(Xtr, Ytr, lam) for lam in SCORE_PENALTIES}
+    lam = min(SCORE_PENALTIES, key=lambda l: mse_per_target(fits[l](Xva), Yva)["mse"])
+    out["linear"] = {"selected": {"ridge_lambda": lam}}
+    out["linear"].update({s: mse_per_target(fits[lam](X), Y) for s, (X, Y) in T.items()})
+    k = min(SCORE_KS, key=lambda k: mse_per_target(
+        knn_predict(Xtr, Ytr, Xva, k, "euclidean", "uniform"), Yva)["mse"])
+    out["knn"] = {"selected": {"k": k, "metric": "euclidean", "weighting": "uniform"}}
+    out["knn"].update({s: mse_per_target(knn_predict(Xtr, Ytr, X, k, "euclidean", "uniform"), Y)
+                       for s, (X, Y) in T.items() if s != "train"})
+    return out
 
 
 def rankme(X: torch.Tensor, eps=1e-7) -> float:
@@ -645,9 +766,19 @@ def cmd_probe(args):
         knn[s + "_per_trajectory"] = per_trajectory(p, Y, data[s]["traj"])
     results["knn"] = knn
 
-    summary = {"linear_val_mse": lin["val"]["mse"], "knn_val_mse": knn["val"]["mse"]}
+    # ---- official score.py protocol (headline numbers) ----
+    sp = score_protocol(T)
+    results["score_protocol"] = sp
+    print(f"score.py protocol: linear (ridge lambda={sp['linear']['selected']['ridge_lambda']:g}) "
+          f"val mse {sp['linear']['val']['mse']:.4f}; kNN (k={sp['knn']['selected']['k']}) "
+          f"val mse {sp['knn']['val']['mse']:.4f}", flush=True)
+
+    summary = {"score_linear_val_mse": sp["linear"]["val"]["mse"], "score_knn_val_mse": sp["knn"]["val"]["mse"],
+               "linear_val_mse": lin["val"]["mse"], "knn_val_mse": knn["val"]["mse"]}
     if "test" in T:
-        summary.update({"linear_test_mse": lin["test"]["mse"], "knn_test_mse": knn["test"]["mse"]})
+        summary.update({"score_linear_test_mse": sp["linear"]["test"]["mse"],
+                        "score_knn_test_mse": sp["knn"]["test"]["mse"],
+                        "linear_test_mse": lin["test"]["mse"], "knn_test_mse": knn["test"]["mse"]})
     results["summary"] = summary
     meta_p = fdir / "meta.json"
     results["meta"] = json.loads(meta_p.read_text()) if meta_p.exists() else {}
@@ -779,9 +910,24 @@ def cmd_selftest(args):
     cmd_probe(p.parse_args(["probe", "--features", str(feats), "--device", "cpu",
                             "--lin-epochs", "20", "--lin-lrs", "1e-2", "--lin-wds", "0", "1e-2"]))
     r = json.loads((feats / "results.json").read_text())
-    for key in ("linear_val_mse", "knn_val_mse", "linear_test_mse", "knn_test_mse"):
+    for key in ("score_linear_val_mse", "score_knn_val_mse", "score_linear_test_mse", "score_knn_test_mse",
+                "linear_val_mse", "knn_val_mse", "linear_test_mse", "knn_test_mse"):
         assert math.isfinite(r["summary"][key]), key
     assert r["probe_args"]["seed"] == SEED
+
+    # score.py export written by extract: every stride-1 window once, ids match the files
+    npz = np.load(default_score_npz_path(feats))
+    assert int(npz["num_frames"]) == 4
+    for split, folder, n in (("train", "train", 12), ("val", "valid", 4), ("test", "test", 4)):
+        names = sorted(p.name for p in (data_dir / "data" / folder).glob("*.hdf5"))
+        expected = {f"{nm}:0:{t}" for nm in names for t in range(T - 2 * 4 + 1)}
+        ids = npz[f"ids_{split}"].tolist()
+        assert len(ids) == len(expected) and set(ids) == expected, f"score.py ids wrong for {split}"
+        assert npz[f"X_{split}"].shape == (n * 33, 128)
+    # standalone subcommand reproduces the same file
+    again = tmp / "again.npz"
+    cmd_score_npz(p.parse_args(["score-npz", "--features", str(feats), "--out", str(again)]))
+    assert all(np.array_equal(npz[k], np.load(again)[k]) for k in npz.files)
     print(f"\nSELFTEST OK (artifacts in {tmp})")
 
 
@@ -811,6 +957,9 @@ def build_parser():
     e.add_argument("--device", default="cuda")
     e.add_argument("--seed", type=int, default=SEED)
     e.add_argument("--out", default=None, help=f"features dir (default {DEFAULT_EVAL_ROOT}/<ckpt-dir name>)")
+    e.add_argument("--score-npz", default=None,
+                   help="where to write the score.py input file (default <out>/<run-name>.npz)")
+    e.add_argument("--no-score-npz", action="store_true", help="do not write the score.py input file")
     e.set_defaults(func=cmd_extract)
 
     q = sub.add_parser("probe", help="fit linear probe + kNN on cached embeddings")
@@ -833,6 +982,14 @@ def build_parser():
     s = sub.add_parser("selftest", help="end-to-end check on fake data")
     s.add_argument("--repo", default=DEFAULT_REPO)
     s.set_defaults(func=cmd_selftest)
+
+    c = sub.add_parser("score-npz", help="build the score.py input file from already extracted features")
+    c.add_argument("--features", required=True, help="extract output dir with train/val/test.npz")
+    c.add_argument("--data-dir", default=None,
+                   help="folder holding data/{train,valid,test} (default: meta.json data_dir, else the extract default)")
+    c.add_argument("--num-frames", type=int, default=None, help="default: from meta.json")
+    c.add_argument("--out", default=None, help="output .npz (default <features>/<run-name>.npz)")
+    c.set_defaults(func=cmd_score_npz)
     return p
 
 
