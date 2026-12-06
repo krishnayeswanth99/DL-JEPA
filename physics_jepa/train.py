@@ -351,7 +351,8 @@ class Trainer:
         if 'loss' in self.cfg.model and self.cfg.model.loss == 'gaussian_matching':
             from .model import vicreg_loss_bcs
             from functools import partial
-            loss_fn = partial(vicreg_loss_bcs, sim_coeff=self.train_cfg.sim_coeff, bcs_coeff=self.train_cfg.bcs_coeff, num_slices=self.train_cfg.num_slices)
+            loss_fn = partial(vicreg_loss_bcs, sim_coeff=self.train_cfg.sim_coeff, bcs_coeff=self.train_cfg.bcs_coeff, num_slices=self.train_cfg.num_slices,
+                              pool_std_coeff=self.train_cfg.get('pool_std_coeff', 0.0), pool_std_target=self.train_cfg.get('pool_std_target', 0.3))
 
         if self.world_size > 1:
             for component in model_components:

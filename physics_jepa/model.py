@@ -195,12 +195,17 @@ class BCS(torch.nn.Module):
 
 _BCS_CACHE = {}
 
-def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024):
+def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024, pool_std_coeff=0.0, pool_std_target=0.3):
     # Reuse one BCS object so its step counter advances and every call draws new random directions
     # (a fresh BCS per call always had step=0, i.e. the same 1024 directions forever).
     if num_slices not in _BCS_CACHE:
         _BCS_CACHE[num_slices] = BCS(num_slices=num_slices)
     bcs = _BCS_CACHE[num_slices]
+
+    # Pooled-variance term: SIGReg only sees tokens, so nothing keeps the per-sample (spatially averaged)
+    # embeddings apart. Hinge each channel's std across the batch up to pool_std_target.
+    pooled = y.mean(dim=(2, 3, 4))                                   # (B, C), what the probe sees
+    pool_std_loss = F.relu(pool_std_target - pooled.std(dim=0)).mean()
 
     # Flatten to (N, C) where N = B*T*H*W: every spatial location is a sample, as in vicreg_loss_3d.
     # (Flattening each sample to one vector left only B=8 points per step for the Gaussian test.)
@@ -211,9 +216,10 @@ def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024):
     bcs_loss = bcs(x, y)
 
     loss_dict = {
-        'loss': sim_coeff * sim_loss + bcs_coeff * bcs_loss,
+        'loss': sim_coeff * sim_loss + bcs_coeff * bcs_loss + pool_std_coeff * pool_std_loss,
         'sim_loss': sim_loss,
         'bcs_loss': bcs_loss,
+        'pool_std_loss': pool_std_loss,
     }
     return loss_dict
 
