@@ -31,20 +31,20 @@ train:
   lr: 1e-3
   weight_decay: 0.05
   noise_std: 1.0
-  run_name: "pooled-slow-svreg"
+  run_name: "pooled-slow-svreg-v2"
   distributed: false
   # Pooled Slow SVReg (sim_coeff above weights the prediction MSE, same as the baselines).
   # std_coeff / cov_coeff / bcs_coeff / num_slices are unused with this loss.
   pooled_slow_svreg:
     lam_tok: 10.0        # token-level floor weight (sweep 3, 10, 30)
     lam_glob: 10.0       # pooled floor weight (sweep 3, 10, 30)
-    beta: 1.0            # slowness weight (sweep 0.3, 1, 3); 0 = no slowness
-    gamma_tok: 1.0       # token-level std floor
+    beta: 0.5            # slowness weight (sweep 0.25, 0.5, 1); 0 = no slowness
+    gamma_tok: 1.0       # std floor on sample-centred tokens (spread between clips)
     gamma_glob: 0.5      # pooled std floor (sweep 0.25, 0.5, 1)
     num_dirs: 512        # random directions per step
     num_slow: 16         # slow channels = last 16 of 128
     queue_rows: 512      # pooled rows kept across one accumulation window (32 x 16)
-    min_glob_rows: 128   # pooled floor starts once this many rows are available
+    min_glob_rows: 32    # pooled floor starts once this many rows are available
 
 ft:
   task: "regression"

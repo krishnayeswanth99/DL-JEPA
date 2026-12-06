@@ -1,8 +1,8 @@
-"""Pooled Slow SVReg anti-collapse loss for the physics JEPA.
+"""Pooled Slow SVReg anti-collapse loss for the physics JEPA (v2).
 
     L = sim_coeff * MSE(pred, tgt)
-      + lam_tok  * SVReg(token rows of ctx and tgt embeddings, floor gamma_tok)
-      + lam_glob * SVReg(mean-pooled ctx and tgt embeddings + queue, floor gamma_glob)
+      + lam_tok  * SVReg(sample-centred token rows of ctx and tgt, floor gamma_tok)
+      + lam_glob * SVReg(mean-pooled ctx and tgt + queue, floor gamma_glob)
       + beta     * slowness(last `num_slow` channels of pooled ctx vs pooled tgt)
 
 SVReg (Ren et al. 2026, "The Content-Geometry Tradeoff in World Models"):
@@ -10,11 +10,27 @@ SVReg (Ren et al. 2026, "The Content-Geometry Tradeoff in World Models"):
 Slowness (same paper, Eq. 2), variance-normalised so the slow block cannot shrink to cheat:
     R_slow = E||b_ctx - b_tgt||^2 / (2 tr Var(b)).
 
-The pooled floor is what the linear / kNN probes see. One micro-batch has only 2*B pooled rows
-(16 at batch size 8), too few to estimate spread in 128 dims, so pooled rows from earlier
-micro-batches of the same gradient-accumulation window are kept in a detached queue. The
-weights do not change inside a window, so the queue is not stale. Call reset_queue() after
-every optimizer.step() and around validation.
+Changes from v1, after the first cluster run collapsed (pooled spread -> 0, repr_loss -> 0):
+  1. Token floor on SAMPLE-CENTRED tokens. v1 measured token spread over all positions, so an
+     input-independent spatial pattern met the floor while every clip had the same pooled vector.
+     v2 subtracts, at every (t, h, w), the mean over the samples of the micro-batch, so only
+     variation BETWEEN clips counts. A fixed spatial pattern now scores zero spread.
+  2. Pooled floor gradient at full strength. v1 estimated the pooled spread on 16 live rows plus
+     ~500 detached queue rows, and the trainer divides every micro-batch loss by grad_accum_steps,
+     so the pooled floor reached the encoder about 32x weaker than its weight suggests. v2 scales
+     the gradient of the live rows by (all rows / live rows); the logged value is unchanged.
+  3. Pooled floor starts after 32 rows (2 micro-batches) instead of 128. A 1-D variance along a
+     random direction is well estimated from 32 rows.
+  4. Slowness normalised by the variance of the LIVE rows only. In v1 the denominator came mostly
+     from detached queue rows, so it gave almost no gradient and the term acted like an
+     unnormalised pull toward constant features.
+  5. Default beta lowered from 1.0 to 0.5.
+  6. Extra logged diagnostics: pooled_std and tok_between_std (mean per-channel spread across
+     samples). Both falling toward 0 is the early sign of collapse.
+
+The queue keeps pooled rows from earlier micro-batches of the same accumulation window (the
+weights do not change inside a window). Call reset_queue() after every optimizer.step() and
+around validation.
 """
 import torch
 import torch.nn as nn
@@ -26,12 +42,13 @@ def _to_5d(x):
     return x.unsqueeze(2) if x.dim() == 4 else x
 
 
-def sliced_variance_floor(z, gamma, num_dirs, z_extra=None, eps=1e-4):
-    """z: (N, D) rows with gradient; z_extra: optional (M, D) detached rows for the estimate."""
-    z = z.float()
-    rows = z if z_extra is None else torch.cat([z, z_extra], 0)
-    u = torch.randn(z.shape[1], num_dirs, device=z.device)   # global RNG, seeded with 42 in train_jepa.py
-    u = u / u.norm(dim=0, keepdim=True)
+def _directions(dim, num_dirs, device):
+    u = torch.randn(dim, num_dirs, device=device)   # global RNG, seeded with 42 in train_jepa.py
+    return u / u.norm(dim=0, keepdim=True)
+
+
+def sliced_floor(rows, gamma, u, eps=1e-4):
+    """rows: (N, D), already centred or not (variance is taken over rows)."""
     std = torch.sqrt((rows @ u).var(dim=0, unbiased=False) + eps)
     return F.relu(gamma - std).pow(2).mean()
 
@@ -39,9 +56,9 @@ def sliced_variance_floor(z, gamma, num_dirs, z_extra=None, eps=1e-4):
 class PooledSlowSVRegLoss(nn.Module):
     uses_ctx = True  # tells JepaTrainer.pred_fn to pass the context embedding
 
-    def __init__(self, sim_coeff=2.0, lam_tok=10.0, lam_glob=10.0, beta=1.0,
+    def __init__(self, sim_coeff=2.0, lam_tok=10.0, lam_glob=10.0, beta=0.5,
                  gamma_tok=1.0, gamma_glob=0.5, num_dirs=512, num_slow=16,
-                 queue_rows=512, min_glob_rows=128):
+                 queue_rows=512, min_glob_rows=32):
         super().__init__()
         self.sim_coeff, self.lam_tok, self.lam_glob, self.beta = sim_coeff, lam_tok, lam_glob, beta
         self.gamma_tok, self.gamma_glob = gamma_tok, gamma_glob
@@ -52,11 +69,8 @@ class PooledSlowSVRegLoss(nn.Module):
     def reset_queue(self):
         self.queue = []
 
-    def _queue_tensor(self):
-        return torch.cat(self.queue, 0) if self.queue else None
-
     def _push(self, rows):
-        self.queue.append(rows.detach().float())
+        self.queue.append(rows.detach())
         while sum(q.shape[0] for q in self.queue) > self.queue_rows and len(self.queue) > 1:
             self.queue.pop(0)
 
@@ -64,38 +78,49 @@ class PooledSlowSVRegLoss(nn.Module):
         pred, tgt, ctx = _to_5d(pred), _to_5d(tgt), _to_5d(ctx)
         repr_loss = F.mse_loss(pred, tgt)
 
-        # Token level: every (t, h, w) location of ctx and tgt is one row, like the baseline VICReg.
-        C = tgt.shape[1]
-        tok = torch.cat([tgt, ctx], 0).permute(0, 2, 3, 4, 1).reshape(-1, C)
-        svreg_tok = sliced_variance_floor(tok, self.gamma_tok, self.num_dirs)
+        enc = torch.cat([tgt, ctx], 0).float()            # (2B, C, T, H, W)
+        C = enc.shape[1]
+        u = _directions(C, self.num_dirs, enc.device)
 
-        # Global level: mean-pooled embeddings (what the probes see), plus the detached queue.
-        pooled = torch.cat([tgt, ctx], 0).float().mean(dim=(2, 3, 4))      # (2B, C)
-        extra = self._queue_tensor()
-        n_rows = pooled.shape[0] + (0 if extra is None else extra.shape[0])
+        # 1. Token floor on sample-centred tokens: spread BETWEEN clips at each location.
+        centred = enc - enc.mean(dim=0, keepdim=True)
+        tok = centred.permute(0, 2, 3, 4, 1).reshape(-1, C)
+        svreg_tok = sliced_floor(tok, self.gamma_tok, u)
+
+        # 2./3. Pooled floor (what the probes see), live rows + detached queue, gradient rescaled.
+        pooled = enc.mean(dim=(2, 3, 4))                   # (2B, C)
+        n_live = pooled.shape[0]
+        extra = torch.cat(self.queue, 0) if self.queue else None
+        n_rows = n_live + (0 if extra is None else extra.shape[0])
         if n_rows >= self.min_glob_rows:
-            svreg_glob = sliced_variance_floor(pooled, self.gamma_glob, self.num_dirs, z_extra=extra)
+            rows = pooled if extra is None else torch.cat([pooled, extra], 0)
+            g = sliced_floor(rows, self.gamma_glob, u)
+            k = n_rows / n_live
+            svreg_glob = g + (k - 1.0) * (g - g.detach())  # value = g, gradient = k * dg
         else:
             svreg_glob = pooled.new_zeros(())
 
-        # Slowness on the last num_slow channels: ctx and tgt windows come from the same trajectory.
+        # 4. Slowness on the last num_slow channels, normalised by the live rows' variance.
         B = tgt.shape[0]
-        b_tgt, b_ctx = pooled[:B, -self.num_slow:], pooled[B:, -self.num_slow:]
-        b_all = pooled[:, -self.num_slow:]
-        if extra is not None:
-            b_all = torch.cat([b_all, extra[:, -self.num_slow:]], 0)
-        tr_var = b_all.var(dim=0, unbiased=False).sum()
+        b = pooled[:, -self.num_slow:]
+        b_tgt, b_ctx = b[:B], b[B:]
+        tr_var = b.var(dim=0, unbiased=False).sum()
         slow_loss = (b_ctx - b_tgt).pow(2).sum(dim=1).mean() / (2.0 * tr_var + 1e-6)
 
         self._push(pooled)
 
         loss = (self.sim_coeff * repr_loss + self.lam_tok * svreg_tok
                 + self.lam_glob * svreg_glob + self.beta * slow_loss)
+        with torch.no_grad():
+            pooled_std = pooled.std(dim=0).mean()
+            tok_between_std = tok.std(dim=0).mean()
         return {
             'loss': loss,
             'repr_loss': repr_loss,
             'svreg_tok': svreg_tok,
-            'svreg_glob': svreg_glob,
+            'svreg_glob': svreg_glob.detach() + 0.0 * svreg_glob,  # logged value = g
             'slow_loss': slow_loss,
             'glob_rows': torch.tensor(float(n_rows), device=loss.device),
+            'pooled_std': pooled_std,
+            'tok_between_std': tok_between_std,
         }

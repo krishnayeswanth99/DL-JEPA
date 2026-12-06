@@ -14,6 +14,8 @@ from omegaconf import OmegaConf
 from collections import defaultdict
 import datetime
 import gc
+import re
+import time
 
 from .data import get_train_dataloader_from_cfg, get_val_dataloader_from_cfg, get_dataset_metadata
 from .model import get_model_and_loss_cnn, get_autoencoder
@@ -74,6 +76,8 @@ class Trainer:
         if self.rank == 0 and not self.cfg.dry_run:
             wandb.init(project="physics-jepa" if 'seed' not in self.cfg.out_path else "physics-jepa-seeds",
                 name=run_name,
+                id=re.sub(r"[^A-Za-z0-9_-]", "_", run_name),  # same id after a requeue...
+                resume="allow",                                # ...so it continues the same W&B run
                 config=OmegaConf.to_container(self.cfg))
 
         self.training_loop(model_components, loss_fn, optimizer, run_name)
@@ -123,6 +127,7 @@ class Trainer:
         out_path = Path(self.cfg.out_path) / run_name
         ckpt_path = out_path / "last.pt"
         start_epoch = 0
+        gpu_hours = 0.0  # compute accounting, carried across requeues in last.pt
         if ckpt_path.exists():
             ckpt = torch.load(ckpt_path, map_location=f"cuda:{self.rank}")
             for component, state in zip(model_components, ckpt["model"]):
@@ -131,6 +136,7 @@ class Trainer:
             if lr_scheduler is not None and ckpt.get("lr_scheduler") is not None:
                 lr_scheduler.load_state_dict(ckpt["lr_scheduler"])
             start_epoch = ckpt["epoch"] + 1
+            gpu_hours = ckpt.get("gpu_hours", 0.0)
             distprint(f"resumed from {ckpt_path}, starting at epoch {start_epoch}", local_rank=self.rank)
 
         if self.rank == 0:
@@ -147,6 +153,7 @@ class Trainer:
                     component.train()
 
             epoch_losses_dict = defaultdict(list)
+            epoch_t0 = time.time()
             if self.rank == 0:
                 start_time = datetime.datetime.now()
 
@@ -226,6 +233,14 @@ class Trainer:
                 for i, component in enumerate(model_components):
                     torch.save(component.state_dict(), out_path / f"{component.__class__.__name__}_{epoch}.pth")
 
+            # Compute accounting: GPU-hours (train + val wall time x GPUs) and peak GPU memory.
+            gpu_hours += (time.time() - epoch_t0) / 3600.0 * self.world_size
+            if self.rank == 0:
+                peak_mem_gb = torch.cuda.max_memory_allocated() / 1e9
+                distprint(f"Epoch {epoch} gpu_hours {gpu_hours:.3f}, peak_mem_gb {peak_mem_gb:.2f}", local_rank=self.rank)
+                if not self.cfg.dry_run:
+                    wandb.log({'gpu/hours': gpu_hours, 'gpu/peak_mem_gb': peak_mem_gb, 'gpu/epoch': epoch})
+
             # Restart checkpoint every epoch (spot instances can be preempted at any time).
             if self.rank == 0:
                 out_path.mkdir(parents=True, exist_ok=True)
@@ -234,6 +249,7 @@ class Trainer:
                     "model": [component.state_dict() for component in model_components],
                     "optimizer": optimizer.state_dict(),
                     "lr_scheduler": lr_scheduler.state_dict() if lr_scheduler is not None else None,
+                    "gpu_hours": gpu_hours,
                 }, out_path / "last.pt.tmp")
                 os.replace(out_path / "last.pt.tmp", ckpt_path)  # atomic: never leaves a half-written last.pt
 
@@ -387,15 +403,15 @@ class Trainer:
                 sim_coeff=self.train_cfg.sim_coeff,
                 lam_tok=sv.get("lam_tok", 10.0),
                 lam_glob=sv.get("lam_glob", 10.0),
-                beta=sv.get("beta", 1.0),
+                beta=sv.get("beta", 0.5),
                 gamma_tok=sv.get("gamma_tok", 1.0),
                 gamma_glob=sv.get("gamma_glob", 0.5),
                 num_dirs=sv.get("num_dirs", 512),
                 num_slow=sv.get("num_slow", 16),
                 queue_rows=sv.get("queue_rows", 512),
-                min_glob_rows=sv.get("min_glob_rows", 128),
+                min_glob_rows=sv.get("min_glob_rows", 32),
             )
-            distprint(f"using Pooled Slow SVReg loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
+            distprint(f"using Pooled Slow SVReg (v2) loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
 
         if self.world_size > 1:
             for component in model_components:
