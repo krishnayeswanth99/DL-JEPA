@@ -1,0 +1,60 @@
+# Screen cell 2: SACReg + slowness (the insurance variant).
+# Identical to train_activematter_sacreg_screen.yaml except beta = 0.5,
+# so the only difference between the two cells is the slowness switch.
+defaults:
+  - dataset: active_matter
+  - model: conv_small
+  - ft: linear
+
+dataset:
+  num_frames: 4
+
+model:
+  objective: "jepa"
+  loss: "sacreg"
+  dims: [16, 32, 64, 128, 128]
+  num_res_blocks: [3, 3, 3, 9, 3]
+
+train:
+  num_epochs: 5
+  batch_size: 32
+  target_global_batch_size: 256
+  report_every: 100
+  save_every: 2
+  include_labels: false
+  sim_coeff: 2
+  std_coeff: 40
+  cov_coeff: 2
+  bcs_coeff: 1
+  num_slices: 1024
+  predict_n_steps: false
+  lr_scheduler: "cosine"
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 1e-6
+  lr: 1e-3
+  weight_decay: 0.05
+  noise_std: 1.0
+  run_name: "sacreg-slow-screen-r2"
+  distributed: false
+  # std_coeff / cov_coeff / bcs_coeff / num_slices unused with this loss.
+  sacreg:
+    lam_spec: 10.0
+    # cell 2: slowness ON
+    beta: 0.5
+    num_slow: 16
+    eps: 1e-4
+
+ft:
+  task: "regression"
+  use_attentive_pooling: false
+  lr_scheduler: "cosine"
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 0
+  lr: 1e-3
+  weight_decay: 0.01
+  noise_std: 0.0
+  run_name: "screen-probe"
+  distributed: false
+
+out_path: "/scratch/${oc.env:USER}/fall26/checkpoints"
+cache_path: "/scratch/${oc.env:USER}/fall26/dataset_cache"

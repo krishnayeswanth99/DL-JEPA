@@ -172,6 +172,11 @@ class Trainer:
                     if lr_scheduler is not None:
                         lr_scheduler.step()
 
+                    # End of the accumulation window: weights change from
+                    # here on, so the SACReg row window restarts.
+                    if hasattr(loss_fn, 'on_optimizer_step'):
+                        loss_fn.on_optimizer_step()
+
                 for loss_name, loss_value in loss_dict.items():
                     epoch_losses_dict[loss_name].append(loss_value.detach())
 
@@ -283,6 +288,11 @@ class Trainer:
     def val(self, model_components, loss_fn, epoch):
         distprint(f"Loaded {len(self.val_loader)} validation batches, batch size {self.train_cfg.batch_size}", local_rank=self.rank)
 
+        # Val batches are unshuffled single-trajectory windows; don't let
+        # them (or stale train rows) enter the SACReg row window.
+        if hasattr(loss_fn, 'reset_rows'):
+            loss_fn.reset_rows()
+
         for component in model_components:
             component.eval()
 
@@ -305,6 +315,12 @@ class Trainer:
         gc.collect()
 
         val_losses_dict = gather_losses_and_report(val_losses_dict, {'val/epoch': epoch}, self.rank, self.world_size, split='val', dry_run=self.cfg.dry_run)
+
+        # Val rows must not enter the first training window of the next
+        # epoch: the window statistic would be dominated by unshuffled
+        # single-trajectory val windows.
+        if hasattr(loss_fn, 'reset_rows'):
+            loss_fn.reset_rows()
 
         return val_losses_dict
 
@@ -383,9 +399,23 @@ class Trainer:
             from functools import partial
             loss_fn = partial(vicreg_loss_bcs, sim_coeff=self.train_cfg.sim_coeff, bcs_coeff=self.train_cfg.bcs_coeff, num_slices=self.train_cfg.num_slices)
 
+        if 'loss' in self.cfg.model and self.cfg.model.loss == 'sacreg':
+            from .sacreg import SACRegLoss
+            sc = self.train_cfg.get('sacreg', {})
+            loss_fn = SACRegLoss(
+                sim_coeff=self.train_cfg.sim_coeff,
+                lam_spec=sc.get('lam_spec', 10.0),
+                beta=sc.get('beta', 0.0),
+                num_slow=sc.get('num_slow', 16),
+                eps=sc.get('eps', 1e-4),
+            )
+
         if self.world_size > 1:
-            for component in model_components:
-                component = DDP(component.to(self.rank), device_ids=[self.rank])
+            # Rebind the list itself. Assigning to the loop variable wraps
+            # and then discards the DDP wrapper: a silent no-sync bug where
+            # each GPU trains its own weights while losses look healthy.
+            model_components = [DDP(c.to(self.rank), device_ids=[self.rank])
+                                for c in model_components]
         else:
             for component in model_components:
                 component = component.to(self.rank)

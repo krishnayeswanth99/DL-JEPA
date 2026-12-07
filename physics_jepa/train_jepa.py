@@ -14,9 +14,12 @@ class JepaTrainer(Trainer):
         ctx_embed = encoder(batch['context'])
         tgt_embed = encoder(batch['target'])
         pred = predictor(ctx_embed)
-        
-        # Compute loss on projected embeddings
-        if len(pred.shape) < 5:
+
+        # Losses that need the context embedding too (e.g. SACReg slowness)
+        # declare it via uses_ctx; everything else keeps the original call.
+        if getattr(loss_fn, 'uses_ctx', False):
+            loss_dict = loss_fn(pred, tgt_embed, ctx_embed)
+        elif len(pred.shape) < 5:
             loss_dict = loss_fn(pred.unsqueeze(2), tgt_embed.unsqueeze(2))
         else:
             loss_dict = loss_fn(pred, tgt_embed)
