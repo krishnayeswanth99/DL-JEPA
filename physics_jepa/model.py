@@ -197,7 +197,7 @@ _BCS_CACHE = {}
 _POOL_QUEUE = [None]   # recent pooled embeddings (detached), so the covariance sees more than 8 samples
 
 def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024, pool_std_coeff=0.0, pool_std_target=0.3,
-                    pool_cov_coeff=0.0, pool_queue_size=256):
+                    pool_cov_coeff=0.0, pool_queue_size=256, pool_cov_rescale=False):
     # Reuse one BCS object so its step counter advances and every call draws new random directions
     # (a fresh BCS per call always had step=0, i.e. the same 1024 directions forever).
     if num_slices not in _BCS_CACHE:
@@ -217,6 +217,10 @@ def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024, pool_std_coeff=
     corr = z.T @ z / (z.shape[0] - 1)
     C = corr.shape[0]
     pool_cov_loss = (corr.pow(2).sum() - corr.diagonal().pow(2).sum()) / (C * (C - 1))
+    if pool_cov_rescale:
+        # Only the live rows carry gradient; scale it by rows/live rows (value unchanged), as if every row were live.
+        k = z.shape[0] / pooled.shape[0]
+        pool_cov_loss = pool_cov_loss + (k - 1.0) * (pool_cov_loss - pool_cov_loss.detach())
     if pooled.requires_grad:   # training only, so val batches don't enter the queue
         _POOL_QUEUE[0] = pooled.detach() if q is None else torch.cat([pooled.detach(), q])[:pool_queue_size]
 
