@@ -10,36 +10,35 @@
 #SBATCH --open-mode=append
 #SBATCH --output=/scratch/%u/logs/%x-%j.out
 
-# Two-GPU training: torchrun sets LOCAL_RANK on each rank; the stock
-# Trainer picks that up, initializes NCCL, wraps the components in DDP
-# sharding the batch across ranks, and holds the global batch at 256 by
-# halving the gradient-accumulation steps automatically.
+# Two-GPU training with the ENV.md-verified environment (same overlay and
+# image as train_1gpu.sbatch; torch 2.14.1+cu126 in the user overlay).
+# torchrun sets LOCAL_RANK per rank; the Trainer initializes NCCL, wraps the
+# components in DDP, and holds the global batch at 256 by halving the
+# gradient-accumulation steps automatically (batch 32 x 2 GPUs x 4 steps).
 #
 # Submit from the repo root:
 #   sbatch scripts/slurm/train_2gpu.sbatch <config.yaml> [hydra overrides...]
-# First use should be a smoke: 20-30 steps (train.num_epochs left at 5 works
-# as the first cell screen; a quicker check is train.val_steps=2 on a short
-# run, killed manually after ~5 min). Watch: both GPUs busy in nvidia-smi
-# through the validation pass, loss components sane, checkpoints written.
+# Watch the first minutes for: two GPUs in the nvidia-smi header, a
+# "2 devices" line from the trainer, grad accumulation 4, and nonzero
+# sacreg by window step 2 (n_rows past 129).
 CONFIG=${1:?usage: sbatch train_2gpu.sbatch <config.yaml> [overrides...]}
 shift
 # USER can arrive empty in batch shells; fall back to whoami.
 export USER=${USER:-$(whoami)}
 
-OVERLAY=/scratch/$USER/envs/jepa.ext3:ro
-SIF=/share/apps/images/cuda12.6.3-cudnn9.5.1-ubuntu22.04.5.sif
+# Environment paths from ENV.md / train_1gpu.sbatch (job 55941 ran on these).
+export SINGULARITY_BINDPATH=/home,/scratch,/share/apps
+OVERLAY=/scratch/$USER/overlay-jepa.ext3
+SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif
 
 echo "job $SLURM_JOB_ID, restart ${SLURM_RESTART_COUNT:-0}, on $(hostname)"
 nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader
 
-export SINGULARITY_CACHEDIR=/scratch/$USER/.singularity/cache
-export SINGULARITY_TMPDIR=/scratch/$USER/.singularity/tmp
-mkdir -p $SINGULARITY_CACHEDIR $SINGULARITY_TMPDIR /tmp/singularity-cache-$USER
 mkdir -p /scratch/$USER/logs /scratch/$USER/fall26/checkpoints
 
-singularity exec --nv --bind /scratch/$USER --overlay $OVERLAY $SIF /bin/bash -c "
-  source /ext3/env.sh
-  export THE_WELL_DATA_DIR=/scratch/$USER/data
+singularity exec --nv --overlay $OVERLAY $SIF /bin/bash -c "
+  cd /scratch/$USER/DL-JEPA
+  export THE_WELL_DATA_DIR=/scratch/$USER/data_root
   export WANDB_MODE=\${WANDB_MODE:-offline}
   export MASTER_ADDR=localhost
   export MASTER_PORT=\${MASTER_PORT:-29500}
