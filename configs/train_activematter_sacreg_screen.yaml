@@ -1,6 +1,7 @@
 # Screen cell 1: pure SACReg entry (no slowness).
-# Screen protocol: 5 epochs, batch 32, accumulation holds the global batch
-# at 256 automatically. Official runs of this criterion keep the shared
+# Screen protocol: 5 epochs, batch 16, accumulation holds the global batch
+# at 256 automatically (micro-batch 32 OOMs a 40GB A100 in FP32). Official
+# runs of this criterion keep the shared
 # protocol (batch 8, 30 epochs, FP32) and share architecture, seed and data
 # with every baseline arm.
 defaults:
@@ -19,7 +20,7 @@ model:
 
 train:
   num_epochs: 5
-  batch_size: 32
+  batch_size: 16
   target_global_batch_size: 256
   report_every: 100
   save_every: 2

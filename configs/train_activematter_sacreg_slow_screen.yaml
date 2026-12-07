@@ -17,7 +17,7 @@ model:
 
 train:
   num_epochs: 5
-  batch_size: 32
+  batch_size: 16
   target_global_batch_size: 256
   report_every: 100
   save_every: 2

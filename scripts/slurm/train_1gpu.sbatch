@@ -24,7 +24,9 @@ shift
 # Environment built 2026-12-03 (see docs/): torch 2.14.1+cu126 pip-installed
 # into the user site through this overlay. Cluster uses singularity (v3 name).
 export SINGULARITY_BINDPATH=/home,/scratch,/share/apps
-OVERLAY=/scratch/$USER/overlay-jepa.ext3
+# Concurrent jobs cannot share one read-write overlay (exclusive lock).
+# Set OVERLAY_OVERRIDE in the submitting shell to point at a per-job copy.
+OVERLAY=${OVERLAY_OVERRIDE:-/scratch/$USER/overlay-jepa.ext3}
 SIF=/share/apps/images/cuda12.6.2-cudnn9.5.0-devel-ubuntu24.04.1.sif
 
 echo "job $SLURM_JOB_ID, restart ${SLURM_RESTART_COUNT:-0}, on $(hostname)"
