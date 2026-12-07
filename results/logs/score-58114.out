@@ -1,0 +1,2 @@
+python3: can't open file '/scratch/kp3487/DL-JEPA/scripts/active_matter/export_embeddings.py': [Errno 2] No such file or directory
+python3: can't open file '/scratch/kp3487/DL-JEPA/score.py': [Errno 2] No such file or directory
