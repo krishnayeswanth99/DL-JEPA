@@ -205,6 +205,12 @@ class Trainer:
             if val_losses_dict is not None:
                 distprint(f"Epoch {epoch} val loss: {val_losses_dict['val/loss']}", local_rank=self.rank)
 
+            # Peak GPU memory since process start (cumulative, so the last epoch's line is the run peak).
+            if self.rank == 0 and torch.cuda.is_available():
+                for gi in range(torch.cuda.device_count()):
+                    distprint(f"cuda:{gi} peak allocated: {torch.cuda.max_memory_allocated(gi) / 2**20:.0f} MiB, "
+                              f"peak reserved: {torch.cuda.max_memory_reserved(gi) / 2**20:.0f} MiB", local_rank=self.rank)
+
             if self.rank == 0 and (epoch+1) % self.train_cfg.save_every == 0 and epoch > 0:
                 if not out_path.exists():
                     out_path.mkdir(parents=True)

@@ -40,18 +40,19 @@ if __name__ == "__main__":
     
     cfg.model.objective = "jepa"
 
-    # Seed everything with 42 (model init, data shuffling, loss shuffling, dataloader workers).
+    # Seed everything with cfg.seed, default 42 (model init, data shuffling, loss shuffling, dataloader workers).
     import random
     import numpy as np
     import torch
-    random.seed(42)
-    np.random.seed(42)
-    torch.manual_seed(42)  # also seeds all CUDA devices
+    seed = cfg.get("seed", 42)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)  # also seeds all CUDA devices
 
-    # Reproducibility record: log the seed (fixed 42 above; cudnn runs in
+    # Reproducibility record: log the seed (set above; cudnn runs in
     # benchmark mode, so bitwise determinism is not enforced — runs with the
     # same seed are statistically equivalent, not bit-identical).
-    print(f"seed: 42 (random/numpy/torch, dataloader workers derive from torch.initial_seed())")
+    print(f"seed: {seed} (random/numpy/torch, dataloader workers derive from torch.initial_seed())")
 
     print(OmegaConf.to_yaml(cfg, resolve=True))
 

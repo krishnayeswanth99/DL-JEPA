@@ -53,5 +53,6 @@ ft:
   run_name: "activematter-jepa-sigreg-FT"
   distributed: false
 
+seed: 42
 out_path: "/scratch/${oc.env:USER}/fall26/checkpoints"
 cache_path: "/scratch/${oc.env:USER}/fall26/dataset_cache"
