@@ -410,8 +410,12 @@ class Trainer:
                 num_slow=sv.get("num_slow", 16),
                 queue_rows=sv.get("queue_rows", 512),
                 min_glob_rows=sv.get("min_glob_rows", 32),
+                lam_band_glob=sv.get("lam_band_glob", 0.0),   # v3 relative band (0 = v2)
+                lam_band_slow=sv.get("lam_band_slow", 0.0),
+                band_low=sv.get("band_low", 0.5),
+                band_high=sv.get("band_high", 2.0),
             )
-            distprint(f"using Pooled Slow SVReg (v2) loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
+            distprint(f"using Pooled Slow SVReg (v3) loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
 
         if self.world_size > 1:
             for component in model_components:

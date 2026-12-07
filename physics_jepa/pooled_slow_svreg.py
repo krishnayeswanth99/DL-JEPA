@@ -1,9 +1,11 @@
-"""Pooled Slow SVReg anti-collapse loss for the physics JEPA (v2).
+"""Pooled Slow SVReg anti-collapse loss for the physics JEPA (v3: v2 + relative band).
 
     L = sim_coeff * MSE(pred, tgt)
       + lam_tok  * SVReg(sample-centred token rows of ctx and tgt, floor gamma_tok)
       + lam_glob * SVReg(mean-pooled ctx and tgt + queue, floor gamma_glob)
       + beta     * slowness(last `num_slow` channels of pooled ctx vs pooled tgt)
+      + lam_band_glob * Band(pooled ctx and tgt + queue, all channels)            [v3]
+      + lam_band_slow * Band(pooled ctx and tgt + queue, last `num_slow` channels) [v3]
 
 SVReg (Ren et al. 2026, "The Content-Geometry Tradeoff in World Models"):
     R(Z) = E_u[ max(0, gamma - std(Z u))^2 ],  u uniform on the unit sphere.
@@ -27,6 +29,17 @@ Changes from v1, after the first cluster run collapsed (pooled spread -> 0, repr
   5. Default beta lowered from 1.0 to 0.5.
   6. Extra logged diagnostics: pooled_std and tok_between_std (mean per-channel spread across
      samples). Both falling toward 0 is the early sign of collapse.
+
+Change in v3, after the v2 run reached RankMe 4.8 (99% of pooled variance in 4 directions):
+  7. Relative band. The v2 floors are absolute hinges: once one huge direction exists, every
+     random direction picks up a share of it and clears the floor, so the floors stop acting and
+     the big directions keep growing at no cost. The band measures each random direction against
+     the AVERAGE direction, r_u = std(P u) / sqrt(tr Cov(P) / D), and penalises r_u < band_low
+     (too weak) or r_u > band_high (too dominant). It is scale-free, so inflating features does
+     not help. Applied once to all pooled channels and once to the slow block, which gives the
+     slowness term the decorrelation rule of slow feature analysis (several independent slow
+     features instead of one). With lam_band_glob = lam_band_slow = 0 the loss is exactly v2,
+     including the random-number stream.
 
 The queue keeps pooled rows from earlier micro-batches of the same accumulation window (the
 weights do not change inside a window). Call reset_queue() after every optimizer.step() and
@@ -53,17 +66,45 @@ def sliced_floor(rows, gamma, u, eps=1e-4):
     return F.relu(gamma - std).pow(2).mean()
 
 
+def relative_band(rows, u, low, high, eps=1e-6):
+    """Scale-free sliced band. rows: (N, D); u: (D, K) unit directions.
+    r_u = std along u / average std per direction; penalise r_u outside [low, high]."""
+    var_u = (rows @ u).var(dim=0, unbiased=False)
+    avg = rows.var(dim=0, unbiased=False).sum() / rows.shape[1]
+    r = torch.sqrt((var_u + eps) / (avg + eps))
+    return (F.relu(low - r).pow(2) + F.relu(r - high).pow(2)).mean()
+
+
+def _with_grad_scale(g, k):
+    """Value g, gradient k * dg (live rows stand in for the detached queue rows)."""
+    return g + (k - 1.0) * (g - g.detach())
+
+
+@torch.no_grad()
+def _spectrum_stats(rows):
+    """RankMe (exp entropy of singular values) and top-eigenvalue share of centred rows."""
+    x = rows - rows.mean(dim=0, keepdim=True)
+    s = torch.linalg.svdvals(x.float())
+    p = s / (s.sum() + 1e-12)
+    rankme = torch.exp(-(p * torch.log(p + 1e-12)).sum())
+    ev = s.pow(2)
+    return rankme, ev[0] / (ev.sum() + 1e-12)
+
+
 class PooledSlowSVRegLoss(nn.Module):
     uses_ctx = True  # tells JepaTrainer.pred_fn to pass the context embedding
 
     def __init__(self, sim_coeff=2.0, lam_tok=10.0, lam_glob=10.0, beta=0.5,
                  gamma_tok=1.0, gamma_glob=0.5, num_dirs=512, num_slow=16,
-                 queue_rows=512, min_glob_rows=32):
+                 queue_rows=512, min_glob_rows=32,
+                 lam_band_glob=0.0, lam_band_slow=0.0, band_low=0.5, band_high=2.0):
         super().__init__()
         self.sim_coeff, self.lam_tok, self.lam_glob, self.beta = sim_coeff, lam_tok, lam_glob, beta
         self.gamma_tok, self.gamma_glob = gamma_tok, gamma_glob
         self.num_dirs, self.num_slow = num_dirs, num_slow
         self.queue_rows, self.min_glob_rows = queue_rows, min_glob_rows
+        self.lam_band_glob, self.lam_band_slow = lam_band_glob, lam_band_slow
+        self.band_low, self.band_high = band_low, band_high
         self.queue = []
 
     def reset_queue(self):
@@ -92,13 +133,23 @@ class PooledSlowSVRegLoss(nn.Module):
         n_live = pooled.shape[0]
         extra = torch.cat(self.queue, 0) if self.queue else None
         n_rows = n_live + (0 if extra is None else extra.shape[0])
+        zero = pooled.new_zeros(())
+        band_glob, band_slow, rankme_q, top_share_q = zero, zero, zero, zero
         if n_rows >= self.min_glob_rows:
             rows = pooled if extra is None else torch.cat([pooled, extra], 0)
-            g = sliced_floor(rows, self.gamma_glob, u)
             k = n_rows / n_live
-            svreg_glob = g + (k - 1.0) * (g - g.detach())  # value = g, gradient = k * dg
+            svreg_glob = _with_grad_scale(sliced_floor(rows, self.gamma_glob, u), k)
+            # 7. Relative band (v3) on all channels and on the slow block.
+            if self.lam_band_glob > 0:
+                band_glob = _with_grad_scale(
+                    relative_band(rows, u, self.band_low, self.band_high), k)
+            if self.lam_band_slow > 0:
+                u_s = _directions(self.num_slow, self.num_dirs, enc.device)
+                band_slow = _with_grad_scale(
+                    relative_band(rows[:, -self.num_slow:], u_s, self.band_low, self.band_high), k)
+            rankme_q, top_share_q = _spectrum_stats(rows.detach())
         else:
-            svreg_glob = pooled.new_zeros(())
+            svreg_glob = zero
 
         # 4. Slowness on the last num_slow channels, normalised by the live rows' variance.
         B = tgt.shape[0]
@@ -110,7 +161,8 @@ class PooledSlowSVRegLoss(nn.Module):
         self._push(pooled)
 
         loss = (self.sim_coeff * repr_loss + self.lam_tok * svreg_tok
-                + self.lam_glob * svreg_glob + self.beta * slow_loss)
+                + self.lam_glob * svreg_glob + self.beta * slow_loss
+                + self.lam_band_glob * band_glob + self.lam_band_slow * band_slow)
         with torch.no_grad():
             pooled_std = pooled.std(dim=0).mean()
             tok_between_std = tok.std(dim=0).mean()
@@ -123,4 +175,8 @@ class PooledSlowSVRegLoss(nn.Module):
             'glob_rows': torch.tensor(float(n_rows), device=loss.device),
             'pooled_std': pooled_std,
             'tok_between_std': tok_between_std,
+            'band_glob': band_glob.detach() + 0.0 * band_glob,   # logged value; gradient via 'loss'
+            'band_slow': band_slow.detach() + 0.0 * band_slow,
+            'rankme_queue': rankme_q,          # RankMe of live + queued pooled rows (128 max)
+            'top_eig_share': top_share_q,      # share of pooled variance in the top direction
         }
