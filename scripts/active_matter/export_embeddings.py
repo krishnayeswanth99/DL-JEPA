@@ -24,7 +24,9 @@ def main():
     ap.add_argument("--config", required=True)
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--grid", type=int, default=1, help="average-pool the 14x14 map to grid x grid (1 -> 128 dims, 2 -> 512)")
+    ap.add_argument("--grid", type=int, nargs="+", default=[1],
+                    help="average-pool the 14x14 map to grid x grid (1 -> 128 dims, 2 -> 512); "
+                         "several sizes are concatenated, e.g. --grid 1 2 -> 640 dims")
     ap.add_argument("--batch_size", type=int, default=32)
     ap.add_argument("--workers", type=int, default=4, help="DataLoader workers (use 0 on a Mac)")
     args = ap.parse_args()
@@ -52,8 +54,8 @@ def main():
         with torch.no_grad():
             for batch in loader:
                 z = encoder(batch["context"].to(device))       # (B, 128, 14, 14)
-                z = F.adaptive_avg_pool2d(z, args.grid)          # (B, 128, grid, grid)
-                X.append(z.flatten(1).cpu().numpy())
+                z = torch.cat([F.adaptive_avg_pool2d(z, g).flatten(1) for g in args.grid], dim=1)
+                X.append(z.cpu().numpy())
                 y.append(batch["physical_params"].numpy())
 
         out[f"X_{split}"] = np.concatenate(X).astype(np.float32)
