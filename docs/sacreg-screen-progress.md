@@ -100,7 +100,8 @@ per-trajectory linear readout [eval]:
 | 7 | 0.0420 | 0.3261 | 0.1841 | 65.4 |
 | 9 | 0.0459 | 0.3412 | 0.1935 | 65.5 |
 | 11 | 0.0529 | 0.3527 | 0.2028 | 66.2 |
-| 13, final | in extraction at time of writing | | | |
+| 13 | 0.0506 | 0.3489 | 0.1997 | 66.6 |
+| 15 (final) | 0.0502 | 0.3464 | 0.1983 | 66.5 |
 
 *epoch-5 row of this table is the independent "SACReg lam 10,
 slowness 0.5" screen; the 15-epoch run's own epoch-5 snapshot was not
@@ -131,7 +132,11 @@ The shape, not any single value, is the finding:
    improving just as the label readouts are still degrading: past
    the peak, the two signals eventually move together, which is the
    ordinary overfit shape, on top of the bottleneck stretch before
-   it. Objective improving while spectrum is frozen and content
+   it. The decline then flattens into a plateau: zeta over epochs
+   11, 13 and 15 reads 0.3527, 0.3489, 0.3464, three points within
+   0.006 [eval]. The plateau, not the peak, is what a 30-epoch run
+   inherits: about 0.02 above the epoch-7 best.
+   Objective improving while spectrum is frozen and content
    fades, over epochs 7 to 13, identifies the mechanism: the
    prediction objective optimizes away trajectory-constant,
    prediction-irrelevant variance, which is what the labels are made
@@ -140,9 +145,10 @@ The shape, not any single value, is the finding:
 
 Interpretation note: any single-budget probe would mislabel this
 criterion. At five epochs it looks broken, at seven it beats random
-zeta, at thirty, extrapolating the decline slope, it would land well
-past its best weights. The official-run plan waits on the next screen,
-which tests the one term designed to resist the decline.
+zeta; at thirty, on a different lr schedule, the plateau reading puts
+the landing zone about 0.02 short of its best weights. The
+official-run plan waits on the next screen, which tests the one term
+designed to resist the decline.
 
 ## Next experiment (designed, not run)
 
@@ -160,8 +166,8 @@ Trainings [sacct]: 62429 01:34:06, 62485 01:34:10, 64689 01:34:45,
 training. Feature extractions on A100 [sacct]: 63364 00:04:52,
 63365 00:04:45, 65463 00:04:54, 65539 00:04:51; 19:42 total, about
 0.33 GPU-hours. Snapshot extraction for the 15-epoch curve ran on the
-CPU partition (job 67707, five sweeps, about 26 minutes each; still in
-progress at time of writing). Losses paid to infrastructure, for
+CPU partition (job 67707, five sweeps, about 26 minutes each).
+Losses paid to infrastructure, for
 honesty and for anyone who hits the same wall: 62035 (5 s, two
 containers raced one read-write overlay; fixed by per-job overlay
 copies, commit b774d18), 62036 (1:24, the batch-32 OOM that set
