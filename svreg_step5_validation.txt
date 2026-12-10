@@ -1,0 +1,20 @@
+Step 5 validation of the clip-level SVReg term
+
+The new term detected collapse on the saved epoch 30 validation features.
+Spatial SVReg was zero to the precision shown. Clip-level SVReg was 0.980099904,
+close to its maximum penalty of 0.9801 for identical clip embeddings.
+
+Epoch    Spatial SVReg    Added clip SVReg
+    2      0.002443550        0.475823209
+   10      0.000007833        0.960837825
+   30      0.000000000        0.980099904
+
+Each row uses the same 512 clean validation clips from step 4 and 1,024
+random projections with seed 2026. The penalties were computed from saved
+covariance spectra across the entire sample. The training loss instead
+computes its statistics per batch. The encoder weights stayed frozen during
+this diagnostic. Measuring changes in collapse or alpha and zeta prediction
+after adding the term would require training the variant.
+
+Reproduce with python3 validate_clip_svreg.py collapse_diagnostics.json
+The optional training flag is --clip-weight. Its default of zero selects plain SVReg.

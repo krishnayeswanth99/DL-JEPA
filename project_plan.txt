@@ -1,0 +1,17 @@
+Final Project Plan
+
+1. Set up NYU Cloud Bursting. Clone the course baseline, download active_matter to scratch, and start with the supplied four-frame config.
+
+2. Run a quick end-to-end check. Train for a few batches on one GPU. Verify that checkpoint and resume work and that you can export frozen embeddings.
+
+3. Run the three required baselines. Use the existing VICReg and SIGReg code, plus a prediction-only run. Keep the model and training settings matched. Train from scratch without alpha or zeta labels.
+
+4. Find what fails. Check whether different clips get nearly identical embeddings or whether the model uses only a few feature directions.
+
+5. Build your own anti-collapse rule. Pick one failure from step 4, design a change to address it, and compare runs with and without that change.
+
+6. Evaluate on validation. Freeze each encoder. Use a single linear layer and kNN regression to predict normalized alpha and zeta. Compare their mean squared errors and choose your final settings.
+
+7. Run the final test. Lock the settings, export the required .npz files, run score.py --test, and save the receipts.
+
+8. Submit on Brightspace. Include the 6–8 page ICML-format report, code, configs, weights, logs, evaluation scripts, and environment files. Document team contributions and compute use.
