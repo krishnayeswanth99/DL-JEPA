@@ -1,0 +1,22 @@
+/home/kp3487/.local/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+Traceback (most recent call last):
+  File "/scratch/kp3487/DL-JEPA/scripts/active_matter/export_embeddings.py", line 71, in <module>
+    main()
+  File "/scratch/kp3487/DL-JEPA/scripts/active_matter/export_embeddings.py", line 41, in main
+    state = torch.load(args.ckpt, map_location="cpu")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kp3487/.local/lib/python3.12/site-packages/torch/serialization.py", line 1565, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kp3487/.local/lib/python3.12/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/kp3487/.local/lib/python3.12/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ^^^^^^^^^^^^^^^^
+IsADirectoryError: [Errno 21] Is a directory: '/scratch/kp3487/fall26/checkpoints/active_matter-4frames-cnn-jepa-sigreg-poolvc30-seed42_2026-12-07_07-21-03'
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/kp3487/poolvc30.npz invalid: file not found
+
