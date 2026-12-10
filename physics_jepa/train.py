@@ -139,6 +139,9 @@ class Trainer:
             epochs = range(start_epoch, self.train_cfg.num_epochs)
 
         for epoch in epochs:
+            # Warmup gates inside the losses read the live epoch from here.
+            if hasattr(loss_fn, 'current_epoch'):
+                loss_fn.current_epoch = epoch
             if self.train_cfg.get("not_from_embeddings", False): # compute embeddings at each epoch
                 model_components[0].eval()
                 model_components[1].train()
@@ -408,6 +411,8 @@ class Trainer:
                 beta=sc.get('beta', 0.0),
                 num_slow=sc.get('num_slow', 16),
                 eps=sc.get('eps', 1e-4),
+                cov_coeff=sc.get('cov_coeff', 0.0),
+                beta_warmup_epoch=sc.get('beta_warmup_epoch', 0),
             )
 
         if self.world_size > 1:

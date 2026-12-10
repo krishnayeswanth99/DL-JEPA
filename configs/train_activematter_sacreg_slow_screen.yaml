@@ -43,6 +43,10 @@ train:
     beta: 0.5
     num_slow: 16
     eps: 1e-4
+    # Ablation knobs; defaults keep the loss identical to the entry
+    # (covariance off, slowness active from epoch 0).
+    cov_coeff: 0.0
+    beta_warmup_epoch: 0
 
 ft:
   task: "regression"

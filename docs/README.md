@@ -16,7 +16,7 @@ git diff baseline -- . ':!docs'
 |---|---|
 | [dataset.md](dataset.md) | How `active_matter` is generated (physics, equations, parameters, initial conditions), what is stored, and how the baseline loader turns it into training samples |
 | [arm-noanti-results.md](arm-noanti-results.md) | The noanti baseline arm: full run results, collapse-signature diagnosis, probe scores, compute accounting |
-| [sacreg-screen-progress.md](sacreg-screen-progress.md) | Our criterion's screening campaign: SACReg grid, the 15-epoch dip-peak-decline curve, mechanism reading, compute ledger |
+| [sacreg-screen-progress.md](sacreg-screen-progress.md) | Our criterion's screening campaign: SACReg grid, the 15-epoch dip-peak-decline curve, two 30-epoch screening rounds (beta sweep, covariance and warmup ablations), selected configuration, compute ledger |
 
 ## Conventions
 

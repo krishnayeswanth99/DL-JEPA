@@ -3,12 +3,16 @@
 Status of the team entry we own: a JEPA objective plus a SACReg-style
 spectral term, with an optional slowness term. Implementation:
 `physics_jepa/sacreg.py` (trainer hooks in `train.py`, dispatch in
-`train.py` and `train_jepa.py`, commits 4ff3c4f and b774d18). This doc
-covers only screening runs and one 15-epoch run of the same screen
-protocol. No 30-epoch official run of this criterion has been made yet,
-so no number below is comparable to the official arms table. All scores
-are validation-split MSE, measured by the team's shared frozen-encoder
-harness (commit fdaf321), lower is better.
+`train.py` and `train_jepa.py`, commits 4ff3c4f and b774d18, plus the
+two ablation knobs of 2026-12-10). This doc covers the screening
+campaign: 5-epoch screens, one 15-epoch curve, one 30-epoch run under
+the exact official protocol on the A100 (beta 2, job 68635), and two
+rounds of 30-epoch screening cells on a private B200 server. The
+screening cells are private tooling, math-equivalent under this
+LayerNorm-only model but not the official rows; the arms table takes
+the official-protocol A100 run of whatever configuration the funnel
+selects. All scores are validation-split MSE, measured by the team's
+shared frozen-encoder harness (commit fdaf321), lower is better.
 
 ## Objective
 
@@ -23,11 +27,15 @@ trace term capping total scale. The slowness term is the public form of
 Ren et al. [arXiv 2611.35007, Eq. 2], a variance-normalized
 slow-feature penalty on the last 16 channels; it protects factors
 constant along a trajectory, which is what both of our labels are.
-The two knobs are lam_spec and beta. Screens run at the shared
-architecture (conv_small encoder, 2,056,304 params) and FP32, but at
-batch 16 with 5-epoch scale as private screening tooling; the official
-protocol (batch 8, 30 epochs) is unchanged and untouched
-[architecture-frozen team rule].
+The entry knobs are lam_spec and beta. Two further ablation knobs exist,
+both off by default (added 2026-12-10, used only in round 2 below):
+cov_coeff, the off-diagonal covariance penalty of VICReg
+[arXiv 2105.04906] and Barlow Twins [arXiv 2103.03230], and
+beta_warmup_epoch, delaying the slowness term to a chosen epoch. Screens
+run at the shared architecture (conv_small encoder, 2,056,304 params)
+and FP32, but at batch 16 with 5-epoch scale as private screening
+tooling; the official protocol (batch 8, 30 epochs) is unchanged and
+untouched [architecture-frozen team rule].
 
 ## Screen protocol
 
@@ -146,18 +154,99 @@ The shape, not any single value, is the finding:
 Interpretation note: any single-budget probe would mislabel this
 criterion. At five epochs it looks broken, at seven it beats random
 zeta; at thirty, on a different lr schedule, the plateau reading puts
-the landing zone about 0.02 short of its best weights. The
-official-run plan waits on the next screen, which tests the one term
-designed to resist the decline.
+the landing zone about 0.02 short of its best weights. The test this
+note motivated ran as the beta-2 official-protocol run and then as
+round 1 below; both falsified the prediction, and the measured
+30-epoch story is in the next section.
 
-## Next experiment (designed, not run)
+## The 30-epoch rounds (private B200 server, 2026-12-10)
 
-Beta 0.5 to 2.0 at 15 epochs, same everything else, run name
-sacreg-slow-b2-r6. Prediction: if the decline is the information
-bottleneck above, a four-times-stronger slowness term should move the
-peak later and flatten the decline; its own snapshot curve is compared
-against the table above, same lr schedule, same epochs, point for
-point.
+Two rounds of 30-epoch cells closed the campaign: four cells per
+round, one GPU each, micro-batch 16 with accumulation holding the
+global batch at 256, FP32, seed 42, one knob under test per cell.
+All numbers val split, per-trajectory readouts: the alpha / zeta /
+mean columns are the linear probe, kNN columns the distance-weighted
+kNN probe [eval].
+
+### Round 1: the beta sweep
+
+| run | beta | alpha | zeta | mean | kNN zeta | kNN mean | RankMe |
+|---|---|---|---|---|---|---|---|
+| sacreg-b0.0-e30 | 0 | 0.0727 | 0.5049 | 0.2888 | 0.5994 | 0.3459 | 69.2 |
+| sacreg-b0.25-e30 | 0.25 | 0.0411 | 0.4728 | 0.2570 | 0.6513 | 0.3824 | 67.7 |
+| sacreg-b0.5-e30 (selected) | 0.5 | 0.0742 | 0.4494 | 0.2618 | 0.5902 | 0.3404 | 67.3 |
+| sacreg-b1.0-e30 | 1.0 | 0.1474 | 0.4957 | 0.3215 | 0.5813 | 0.3436 | 67.8 |
+| beta 2, official protocol on the A100 (job 68635) | 2.0 | 0.0900 | 0.5185 | 0.3042 | 0.5548 | 0.3207 | 70.0 |
+
+The beta-2 run trained under the exact official protocol (batch 8,
+one A100, val loss 2404.94 falling to 63.22 across the 30 epochs
+[log]) and its final checkpoint was measured with the same pinned
+harness after transfer, so it anchors the sweep to the cluster
+numbers.
+
+Readings:
+
+1. The beta response on zeta is an inverted U peaking at 0.5:
+   0.5049, 0.4728, 0.4494, 0.4957, 0.5185 across beta
+   0, 0.25, 0.5, 1, 2. The pre-registered rule (select on val, watch
+   zeta) keeps beta 0.5.
+2. The beta-2 outcome falsifies the design that motivated it: a
+   four-times-stronger slowness term did not move the peak later or
+   flatten the decline, it landed the whole run at the dip's level
+   (zeta 0.5185, worse than the untrained encoder on both measured
+   random rows).
+3. Budget erosion continues past 15 epochs at every beta. The best
+   30-epoch zeta is 0.4494 against the 15-epoch plateau's 0.3464
+   and the epoch-7 peak's 0.3261. RankMe holds 67 to 70 with zero
+   dead dimensions in all five runs [eval]: geometry stays healthy
+   while the label readouts degrade. The prediction objective's
+   information bottleneck, not collapse, is what limits this family
+   at this budget, and the official final-checkpoint rule pays it
+   in full.
+4. The two probe families disagree on the beta-2 run: it is worst
+   on the linear columns and best on the kNN columns (kNN zeta
+   0.5548, kNN mean 0.3207). The pre-registered rule (val, watch
+   zeta, linear readout, fixed before these runs) selects beta 0.5;
+   the disagreement is reported, not resolved.
+
+### Round 2: the follow-up hypotheses
+
+| run | change | alpha | zeta | mean | kNN zeta | kNN mean | RankMe |
+|---|---|---|---|---|---|---|---|
+| sacreg-cov-e30 | covariance term, weight 1 | 0.0508 | 0.4611 | 0.2559 | 0.6254 | 0.3601 | 67.7 |
+| sacreg-covw6-e30 | covariance + slowness delayed to epoch 6 | 0.0836 | 0.4843 | 0.2839 | 0.5927 | 0.3457 | 69.9 |
+| sacreg-w6-e30 | slowness delayed to epoch 6 | 0.0737 | 0.5056 | 0.2897 | 0.5988 | 0.3454 | 69.3 |
+| sacreg-lam30-e30 | lam_spec 10 to 30 | 0.0666 | 0.4855 | 0.2760 | 0.6263 | 0.3564 | 66.6 |
+
+The covariance weight was set from measurement, not taste: on the
+round-1 winner's 12,950 pooled train features the barrier reads
+164.5 raw (1645 weighted at lam 10) and the covariance term 35.1 at
+weight 1, about 2 percent of the barrier [eval].
+
+Readings:
+
+1. Warmup is falsified, and the falsification is itself the finding:
+   delaying the slowness term to epoch 6 reproduces the beta-0
+   result almost exactly, zeta 0.5056 against 0.5049, a difference
+   of 0.0007. The term's benefit accrues during the first epochs
+   while the representation forms; nothing switched on after epoch
+   6 buys it back. The beta-2 failure was strength, not timing.
+2. Tripling the barrier hurts: lam 30 is worse on every label and
+   its RankMe is lower too (66.6 against 67.3). More spectral
+   pressure crowds content out faster; lam stays 10.
+3. The covariance penalty at weight 1 is invisible (zeta 0.4611
+   against 0.4494, RankMe flat): a 2 percent contribution is too
+   small to test the hypothesis. The meaningful-dose question is
+   future work; the knob stays in the code, off by default.
+
+## Campaign close
+
+Eight 30-epoch cells later, no configuration beats lam 10 with
+beta 0.5, slowness active from epoch 0, no covariance term. That is
+the selected configuration for the official entry run. The two
+ideas the rounds did not cover, the covariance penalty at a
+meaningful weight and the slowness term over all 128 channels
+rather than the last 16, stay recorded as future work above.
 
 ## Compute ledger
 
@@ -180,6 +269,20 @@ attempts there died in queue states without executing, so no GPU time
 was billed there. VRAM peak 25.3 GiB allocated, 27.0 GiB reserved, in
 all four trainings [log].
 
+Cluster additions, 2026-12-09/10 [sacct]: job 68635, the beta-2
+official-protocol run, 09:34:08, 9.6 A100 GPU-hours [log, sacct]; an
+extraction job for its checkpoint (70689) was submitted on the cluster
+but superseded by the node4 evaluation with the same pinned harness, so
+its elapsed was not recorded. Private B200 server (private hardware,
+zero cluster quota, 2026-12-10): one 13-minute smoke epoch; round 1
+cell wall times 5:09:48, 5:11:02, 5:08:50, 5:09:25 [log], 20.7
+B200 GPU-hours; round 2 cell wall times 5:13:27, 5:11:43, 5:12:42,
+5:11:02 [log], 20.8 B200 GPU-hours; feature extractions and probes
+across both rounds plus the random-init and one mid-run check, about
+1 additional hour; total about 41.5 B200 GPU-hours. VRAM peak
+25.3 GiB allocated, 27.1 GiB reserved, in all eight cells [log],
+matching the A100 screens' footprint at the same micro-batch.
+
 ## Protocol notes
 
 Validation only, throughout: every table and decision above reads the
@@ -189,4 +292,28 @@ Checkpoint selection at the val-best epoch was considered and rejected
 for the official comparison: adopting it after the fact would require
 every published baseline to be re-evaluated under a rule it was not
 trained for. The official entry remains the 30-epoch batch-8 final
-checkpoint of whatever configuration the funnel selects.
+checkpoint of whatever configuration the funnel selects; after the two
+rounds above, the selected configuration is lam 10, beta 0.5, slowness
+from epoch 0, no covariance term.
+
+Readout levels: the per-trajectory numbers average the probe's window
+predictions inside each trajectory first; the harness's printed
+summary line is window-level, with no such averaging. A random-init
+encoder measured 2026-12-10 under seed 42 reads
+0.0446 / 0.2899 / 0.1672 per-trajectory linear and
+0.0133 / 0.3401 / 0.1767 per-trajectory kNN, plus
+0.144 / 0.471 / 0.307 window-level linear, in alpha / zeta / mean
+order [eval]; the earlier published random row (0.031 / 0.336 /
+0.183 [arm-noanti-results.md]) is a different random encoder, and
+random-init scores vary by init.
+
+Hardware disclosure: the 30-epoch screening cells above ran on a
+private B200 server at micro-batch 16, with the global batch held at
+256 by accumulation; the model is LayerNorm-only, so the micro-batch
+size does not alter any batch statistic. The server ran torch
+2.11.0+cu128 (Blackwell GPUs have no cu126 wheel) with the pinned
+harness verified there by a selftest bit-identical to the cluster
+run's, so its probe numbers share the ruler. Both the hardware and
+the screen micro-batch are disclosed here per the compute-accounting
+requirement, and neither is the official row: the official entry is
+the A100 batch-8 run of the selected configuration.
