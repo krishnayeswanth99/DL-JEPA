@@ -2,8 +2,10 @@ import argparse
 from pathlib import Path
 from omegaconf import OmegaConf
 import torch
+import torch.nn.functional as F
 
 from .train import Trainer
+from .model import active_matter_d4
 from .utils.hydra import compose
 
 class JepaTrainer(Trainer):
@@ -18,6 +20,12 @@ class JepaTrainer(Trainer):
             ctx_embed = encoder(batch['context'])
             tgt_embed = encoder(batch['target'])
             pred = predictor(ctx_embed)
+            # Flip invariance: the pooled embedding (what the probe sees) of a randomly flipped/rotated
+            # context should match the original's, since the symmetry leaves alpha and zeta unchanged.
+            flip_coeff = self.train_cfg.get('flip_inv_coeff', 0.0)
+            if flip_coeff > 0:
+                g = int(torch.randint(1, 8, ()))
+                flip_embed = encoder(active_matter_d4(batch['context'], g))
         pred, tgt_embed = pred.float(), tgt_embed.float()   # no-op when already fp32
 
         # Compute loss on projected embeddings
@@ -25,6 +33,14 @@ class JepaTrainer(Trainer):
             loss_dict = loss_fn(pred.unsqueeze(2), tgt_embed.unsqueeze(2))
         else:
             loss_dict = loss_fn(pred, tgt_embed)
+
+        if flip_coeff > 0:
+            p = ctx_embed.float().flatten(2).mean(-1)            # (B, C)
+            p_flip = flip_embed.float().flatten(2).mean(-1)
+            # Relative to the batch spread, so shrinking the features cannot satisfy it (0 = invariant, ~2 = unrelated).
+            flip_loss = F.mse_loss(p_flip, p) / (p.var(0).mean().detach() + 1e-4)
+            loss_dict['flip_inv_loss'] = flip_loss
+            loss_dict['loss'] = loss_dict['loss'] + flip_coeff * flip_loss
 
         return pred, loss_dict
 
