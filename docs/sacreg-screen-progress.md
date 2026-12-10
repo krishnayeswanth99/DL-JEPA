@@ -248,6 +248,36 @@ ideas the rounds did not cover, the covariance penalty at a
 meaningful weight and the slowness term over all 128 channels
 rather than the last 16, stay recorded as future work above.
 
+## Official scorer readings (2026-12-10, team comparison request)
+
+The team's live comparison scores every arm with the course's
+score.py protocol: closed-form Ridge with lambda selected on val,
+Euclidean uniform kNN, z-scored features and labels. Our two
+checkpoints were re-scored with the updated shared harness
+(commit bd4ca0d on the checkpoint-resume branch, kept alongside the
+pinned fdaf321 used for every table above; the pinned file is
+untouched) and exported as receipt-able npz files:
+
+| checkpoint | linear val / test | kNN val / test |
+|---|---|---|
+| beta 0.5 screening cell (30 epochs, private B200) | 0.445 / 0.440 | 0.762 / 0.892 |
+| beta 2 official-protocol run (A100, job 68635) | 0.506 / 0.468 | 0.758 / 0.861 |
+
+Readings:
+
+1. Ridge and the SGD head agree to the third decimal on our
+   features (0.4451 both at beta 0.5), so the scorer convention
+   moves nothing for this arm; the gap to the other arms is in the
+   representations, not the instrument.
+2. The kNN reading sits at the predict-train-mean floor on test
+   (0.892 against the floor's 0.861): Euclidean retrieval finds no
+   label signal in these features, the content-erosion finding
+   above, now present in the official numbers as well.
+3. The npz exports (official-b05-features.npz,
+   official-b2-features.npz, 12 MB each) sit on the private server
+   for any team member to receipt through score.py --test on the
+   cluster.
+
 ## Compute ledger
 
 Trainings [sacct]: 62429 01:34:06, 62485 01:34:10, 64689 01:34:45,
