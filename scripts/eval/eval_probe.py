@@ -125,7 +125,7 @@ def _load_yaml_with_defaults(path: Path):
                 continue
             sub = path.parent / f"{entry}.yaml"
             if sub.exists():
-                merged = OmegaConf.merge(merged, OmegaConf.load(sub))
+                merged = OmegaConf.merge(merged, _load_yaml_with_defaults(sub))
             continue
         for group, name in entry.items():
             sub = path.parent / str(group) / f"{name}.yaml"

@@ -42,6 +42,7 @@ class WellDatasetForJEPA(Dataset):
         rdcc_nbytes: int = 512 * 1024**2,
         rdcc_nslots: int = 1_000_003,
         rdcc_w0: float = 0.75,
+        distant_pair_lag: Optional[Tuple[int, int]] = None,
     ):
         if split == "val":
             split = "valid"
@@ -54,6 +55,12 @@ class WellDatasetForJEPA(Dataset):
         self.stride = stride
         self.resolution = resolution
         self.noise_std = float(noise_std)
+        self.distant_offsets = ()
+        if distant_pair_lag is not None:
+            min_lag, max_lag = distant_pair_lag
+            if split != "train" or not 2 * self.num_frames <= min_lag <= max_lag:
+                raise ValueError("Distant pairs require the training split and 2*num_frames <= min_lag <= max_lag.")
+            self.distant_offsets = tuple(range(-max_lag, -min_lag + 1)) + tuple(range(min_lag, max_lag + 1))
         if self.noise_std > 0:
             print(f"Adding Gaussian noise with std {self.noise_std}", flush=True)
 
@@ -107,6 +114,10 @@ class WellDatasetForJEPA(Dataset):
                 max_t0 = T - 2 * F
                 if max_t0 < 0:
                     continue
+                if self.distant_offsets:
+                    min_lag = min(abs(offset) for offset in self.distant_offsets)
+                    if T - F < 2 * min_lag - 1:
+                        raise ValueError(f"{path.name} is too short to pair every context at lag {min_lag}.")
                 stride = self.stride if self.stride is not None else F
                 for obj_id in range(example_scalar_field.shape[0]):
                     for t0 in range(0, max_t0 + 1, stride):  # stride=1
@@ -200,6 +211,13 @@ class WellDatasetForJEPA(Dataset):
             w_slice = slice(None)
 
         sel_2f_prefix = (local_obj_idx, slice(t0, t0 + 2*F), h_slice, w_slice)
+        distant = None
+        if self.distant_offsets:
+            num_steps = self._get_ds_handle(f, state, self._field_paths[0]).shape[1]
+            valid_starts = [t0 + offset for offset in self.distant_offsets if 0 <= t0 + offset <= num_steps - F]
+            start = random.choice(valid_starts)
+            distant_selection = (local_obj_idx, slice(start, start + F), h_slice, w_slice)
+            distant = np.empty_like(ctx)
 
         # per-worker cache of temporary buffers keyed by component shape
         tmp_cache = state.setdefault("twobuf_cache", {})  # e.g., {(): arr(2F,H,W), (2,): arr(2F,H,W,2), (2,2): arr(2F,H,W,2,2)}
@@ -225,25 +243,26 @@ class WellDatasetForJEPA(Dataset):
             c1 = c0 + dsize
             ctx[..., c0:c1] = view[:F]
             tgt[..., c0:c1] = view[F:]
+            if distant is not None:
+                distant[..., c0:c1] = ds[distant_selection].reshape(F, H, W, dsize)
             c0 = c1
 
-        # -> torch (C, T, H, W)
-        ctx_t = torch.from_numpy(ctx).permute(3, 0, 1, 2).contiguous()
-        tgt_t = torch.from_numpy(tgt).permute(3, 0, 1, 2).contiguous()
+        sample = {
+            "context": self._prepare_window(ctx),
+            "target": self._prepare_window(tgt),
+            "physical_params": torch.tensor(self.physical_params_idx[file_id]),
+        }
+        if distant is not None:
+            sample["distant_context"] = self._prepare_window(distant)
+        return sample
 
-        # Optional resize
-        if self.resolution is not None and tuple(ctx_t.shape[-2:]) != tuple(self.resolution):
-            ctx_t = torch.nn.functional.interpolate(ctx_t, size=self.resolution, mode='bilinear', align_corners=False)
-            tgt_t = torch.nn.functional.interpolate(tgt_t, size=self.resolution, mode='bilinear', align_corners=False)
-
-        # Add Gaussian noise if specified
+    def _prepare_window(self, window):
+        frames = torch.from_numpy(window).permute(3, 0, 1, 2).contiguous()
+        if self.resolution is not None and tuple(frames.shape[-2:]) != tuple(self.resolution):
+            frames = torch.nn.functional.interpolate(frames, size=self.resolution, mode="bilinear", align_corners=False)
         if self.noise_std > 0:
-            noise_ctx = torch.randn_like(ctx_t) * self.noise_std
-            noise_tgt = torch.randn_like(tgt_t) * self.noise_std
-            ctx_t = ctx_t + noise_ctx
-            tgt_t = tgt_t + noise_tgt
-
-        return {"context": ctx_t, "target": tgt_t, "physical_params": torch.tensor(self.physical_params_idx[file_id])}
+            frames = frames + torch.randn_like(frames) * self.noise_std
+        return frames
 
     # ---- Worker-local file LRU ----
 
@@ -625,6 +644,7 @@ def get_dataset(
     offset=None,
     subset_config_path=None,
     noise_std=0.0,
+    distant_pair_lag=None,
 ):
 
     resolution = (resolution, resolution) if isinstance(resolution, int) else resolution
@@ -640,6 +660,7 @@ def get_dataset(
         stride=offset,
         subset_config_path=subset_config_path,
         noise_std=noise_std,
+        distant_pair_lag=distant_pair_lag,
     )
 
 def get_dataset_metadata(dataset_name):
@@ -660,6 +681,11 @@ def get_dataset_metadata(dataset_name):
     return dataset.metadata
 
 def get_train_dataloader_from_cfg(cfg, stage="train", rank=None, world_size=None):
+    distant_pair_lag = None
+    if stage == "train" and cfg.get("model", {}).get("loss") == "pooled_slow_svreg":
+        svreg = cfg[stage].get("pooled_slow_svreg", {})
+        if svreg.get("lam_barlow", 0.0) > 0:
+            distant_pair_lag = svreg.get("barlow_lag", (12, 24))
     return get_train_dataloader(
         cfg.dataset.name,
         cfg.dataset.num_frames,
@@ -677,6 +703,7 @@ def get_train_dataloader_from_cfg(cfg, stage="train", rank=None, world_size=None
         offset=cfg.dataset.get("offset", None),
         subset_config_path=cfg.dataset.get("subset_config_path", None),
         noise_std=cfg[stage].get("noise_std", 0.0),
+        distant_pair_lag=distant_pair_lag,
     )
 
 def get_val_dataloader_from_cfg(cfg, stage="train", rank=None, world_size=None):
@@ -721,6 +748,7 @@ def get_train_dataloader(
         offset=None,
         subset_config_path=None,
         noise_std=0.0,
+        distant_pair_lag=None,
     ):
     dataset = get_dataset(dataset_name,
                           num_frames, 
@@ -736,6 +764,7 @@ def get_train_dataloader(
                           offset=offset,
                           subset_config_path=subset_config_path,
                           noise_std=noise_std,
+                          distant_pair_lag=distant_pair_lag,
                         )
     if rank == 0:
         print(f"total number of block pairs in train dataset: {len(dataset)}")

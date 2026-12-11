@@ -145,6 +145,8 @@ class Trainer:
             epochs = range(start_epoch, self.train_cfg.num_epochs)
 
         for epoch in epochs:
+            if isinstance(loss_fn, torch.nn.Module):
+                loss_fn.train()
             if self.train_cfg.get("not_from_embeddings", False): # compute embeddings at each epoch
                 model_components[0].eval()
                 model_components[1].train()
@@ -295,6 +297,8 @@ class Trainer:
 
         for component in model_components:
             component.eval()
+        if isinstance(loss_fn, torch.nn.Module):
+            loss_fn.eval()
         if hasattr(loss_fn, "reset_queue"):
             loss_fn.reset_queue()  # keep train and val rows apart in the Pooled Slow SVReg queue
 
@@ -414,8 +418,15 @@ class Trainer:
                 lam_band_slow=sv.get("lam_band_slow", 0.0),
                 band_low=sv.get("band_low", 0.5),
                 band_high=sv.get("band_high", 2.0),
+                lam_barlow=sv.get("lam_barlow", 0.0),
+                barlow_offdiag_weight=sv.get("barlow_offdiag_weight", 0.2),
+                min_barlow_pairs=sv.get("min_barlow_pairs", 64),
+                lam_spectral=sv.get("lam_spectral", 0.0),
+                spectral_first_rank=sv.get("spectral_first_rank", 8),
+                spectral_last_rank=sv.get("spectral_last_rank", 32),
+                spectral_floor_fraction=sv.get("spectral_floor_fraction", 0.1),
             )
-            distprint(f"using Pooled Slow SVReg (v3) loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
+            distprint(f"using Pooled Slow SVReg loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
 
         if self.world_size > 1:
             for component in model_components:

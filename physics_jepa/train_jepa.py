@@ -16,7 +16,10 @@ class JepaTrainer(Trainer):
         pred = predictor(ctx_embed)
         
         # Compute loss on projected embeddings
-        if getattr(loss_fn, "uses_ctx", False):
+        if "distant_context" in batch:
+            distant_embed = encoder(batch["distant_context"].to(ctx_embed.device, non_blocking=True))
+            loss_dict = loss_fn(pred, tgt_embed, ctx_embed, distant_embed)
+        elif getattr(loss_fn, "uses_ctx", False):
             # Pooled Slow SVReg also needs the context embedding (slowness term + variance floors).
             loss_dict = loss_fn(pred, tgt_embed, ctx_embed)
         elif len(pred.shape) < 5:
