@@ -46,7 +46,7 @@ The launcher writes to `runs/ishan_v2/` by default.
 ## Repository guide
 
 - [`physics_jepa/`](physics_jepa/) contains the model, data loader, and training losses. [`scripts/eval/`](scripts/eval/) contains the frozen-encoder evaluator.
-- [`docs/`](docs/) keeps [v3 results](docs/POOLED_SLOW_SVREG_V3_RESULTS.md), earlier results, [plain SVReg diagnostics](docs/plain_svreg/), and the [project brief and plan](docs/project/). [`papers/`](papers/) holds the references.
+- [`docs/`](docs/) keeps [v3 results](docs/POOLED_SLOW_SVREG_V3_RESULTS.md), earlier results, [plain SVReg diagnostics](docs/plain_svreg/), and the [project plan](docs/project/project_plan.txt). The [project brief](project.pdf) is at the root, and [`papers/`](papers/) holds the references.
 - [`archive/nyu_burst/`](archive/nyu_burst/) contains the original NYU-specific launchers and plain SVReg experiments for reference. Use the two commands above for the GPU handoff.
 
 The baseline code comes from [Representation Learning for Spatiotemporal Physical Systems](https://arxiv.org/abs/2603.13227).
