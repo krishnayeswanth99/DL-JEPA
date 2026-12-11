@@ -220,3 +220,18 @@ def get_autoencoder(dims, in_chans=2):
     encoder = ConvEncoder(dims=dims, in_chans=in_chans)
     decoder = ConvDecoder(dims=list(reversed(dims)), out_chans=in_chans)
     return encoder, decoder
+
+def active_matter_d4(x, g):
+    """Apply one of the 8 square symmetries (g = 0..7; 0 is identity) to active_matter inputs (B, 11, T, H, W).
+    Channels: c | u_x u_y | D_xx D_xy D_yx D_yy | E_xx E_xy E_yx E_yy, x along H. The box is periodic and
+    isotropic, so these map a valid state to a valid state with the same alpha and zeta; vector and tensor
+    components must be transformed along with the grid."""
+    transpose, flip_h, flip_w = g & 1, g & 2, g & 4
+    if transpose:   # swap x and y
+        x = x.transpose(-1, -2)[:, [0, 2, 1, 6, 5, 4, 3, 10, 9, 8, 7]]
+    sign = torch.ones(11, device=x.device, dtype=x.dtype)
+    if flip_h:      # x -> -x
+        x = x.flip(-2); sign[[1, 4, 5, 8, 9]] *= -1
+    if flip_w:      # y -> -y
+        x = x.flip(-1); sign[[2, 4, 5, 8, 9]] *= -1
+    return x * sign.view(1, 11, *([1] * (x.dim() - 2)))
