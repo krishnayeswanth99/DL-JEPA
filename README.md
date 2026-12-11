@@ -1,80 +1,52 @@
-This is the official code repository for the paper [Representation Learning for Spatiotemporal Physical Systems](https://arxiv.org/abs/2603.13227).
+# Ishan v2 · Active Matter JEPA
 
-## Installation
+Ishan v2 builds on Pooled Slow SVReg v3. It adds Barlow Twins on distant windows from the same trajectory and a variance floor for weaker embedding directions. The encoder learns from four-frame windows using the training split, with α and ζ reserved for frozen-encoder scoring.
 
-**Requirements:** Python 3.10+, PyTorch 2.0+ with CUDA.
+## Setup on the GPU machine
 
-Clone the repository and install dependencies:
-
-```bash
-git clone https://github.com/your-org/physics_jepa_public
-cd physics_jepa_public
-pip install torch torchvision einops omegaconf wandb tqdm h5py psutil scikit-learn timm the-well
-pip install -e .
-```
-
-### Environment setup
-
-Edit `scripts/env_setup.sh` to activate your virtual environment and set the path to [The Well](https://github.com/PolymathicAI/the_well) datasets. This file is sourced automatically by all scripts. The `THE_WELL_DATA_DIR` variable is required by all training and finetuning scripts that use The Well data.
-
-## Training
-
-### 1. JEPA pretraining
-
-Pretrain a convolutional JEPA encoder on a physics dataset using the scripts in `scripts/<dataset>/`:
-
-| Dataset | Script |
-|---|---|
-| Shear flow | `scripts/shear_flow/run_train_jepa.sh` |
-| Rayleigh-Bénard | `scripts/rayleigh_benard/run_train_jepa.sh` |
-| Active matter | `scripts/active_matter/run_train_jepa.sh` |
-
-Config fields `out_path` and `cache_path` control where checkpoints and dataset caches are written. Key training hyperparameters (learning rate, number of epochs, noise level, etc.) are set in the `train:` block of the corresponding config. Config fields can be overridden from the command line by passing `key=value` arguments to the script, e.g.:
+Use Linux, Python 3.11, and a CUDA-enabled PyTorch environment on one NVIDIA GPU. Run these commands from the repository root.
 
 ```bash
-scripts/shear_flow/run_train_jepa.sh train.num_epochs=10 train.lr=5e-4
+python -m pip install -r requirements.txt
+python -c 'import torch; assert torch.cuda.is_available(), "CUDA is unavailable"; print(torch.cuda.get_device_name(0))'
+export THE_WELL_DATA_DIR=/absolute/path/to/well
 ```
 
-### 2. VideoMAE finetuning (baseline)
-
-Fine-tune a pretrained [VideoMAE](https://github.com/MCG-NJU/VideoMAE) backbone for physical parameter estimation. Set the `CHECKPOINT_PATH` environment variable to the pretrained VideoMAE checkpoint and run the appropriate script:
-
-| Dataset | Script |
-|---|---|
-| Shear flow | `scripts/shear_flow/run_finetune_videomae.sh` |
-| Rayleigh-Bénard | `scripts/rayleigh_benard/run_finetune_videomae.sh` |
-| Active matter | `scripts/active_matter/run_finetune_videomae.sh` |
-
-### 3. JEPA finetuning (parameter estimation)
-
-Fine-tune a pretrained JEPA encoder for physical parameter estimation. Set `CHECKPOINT_PATH` to a saved encoder checkpoint and run the appropriate script:
-
-| Dataset | Script |
-|---|---|
-| Shear flow | `scripts/shear_flow/run_finetune_jepa.sh` |
-| Rayleigh-Bénard | `scripts/rayleigh_benard/run_finetune_jepa.sh` |
-| Active matter | `scripts/active_matter/run_finetune_jepa.sh` |
-
-The same configs used for pretraining are reused here; the `ft:` block controls finetuning hyperparameters. A multi-GPU variant is available at `scripts/shear_flow/run_finetune_jepa_ddp.sh`.
-
-## Baselines
-
-### 4. DISCO finetuning
-
-[DISCO](https://arxiv.org/abs/2401.09246) is a latent-space parameter estimation baseline. It operates on precomputed DISCO latent representations rather than raw data. Pass the path to a directory of DISCO inference outputs as the first argument:
+`THE_WELL_DATA_DIR` is the parent of `active_matter`. The expected dataset folders are `active_matter/data/train`, `active_matter/data/valid`, and `active_matter/data/test`. To fetch the version used in the project, run this with the Hugging Face CLI.
 
 ```bash
-scripts/run_finetune_disco.sh /path/to/disco_inference_shear_flow
+hf download polymathic-ai/active_matter --repo-type dataset \
+  --revision dc3e9135a75b4e5a0d979086219fc97fe668f7a3 \
+  --local-dir "$THE_WELL_DATA_DIR/active_matter"
 ```
 
-The data directory name must match one of the dataset keys in `physics_jepa/baselines/disco.py` (e.g. `disco_inference_shear_flow`, `disco_inference_rayleigh_benard`, `disco_inference_active_matter`).
-
-### 5. MPP finetuning
-
-Fine-tune a pretrained [MPP](https://github.com/PolymathicAI/multiple_physics_pretraining) (Multiple Physics Pretraining) model for physical parameter estimation. Pass the dataset name and path to a pretrained MPP checkpoint:
+## Train and evaluate
 
 ```bash
-scripts/run_mpp_param_estimation.sh shear_flow /path/to/MPP_AViT_Ti
+bash scripts/run_ishan_v2.sh train
+bash scripts/run_ishan_v2.sh evaluate
 ```
 
-`--dataset_name` should match the corresponding dataset directory name in `THE_WELL_DATA_DIR`. The checkpoint save directory can be controlled via the `CHECKPOINT_DIR` environment variable (defaults to `./checkpoints`).
+- `train` uses the [Ishan v2 config](configs/train_activematter_ishan_v2.yaml), runs 30 epochs, and resumes from `last.pt` when you rerun it in the same output directory.
+- Run `evaluate` after choosing the final model. It freezes the encoder, exports embeddings, runs the probes, and saves the course scorer's validation and test receipts.
+- Set `CUDA_VISIBLE_DEVICES` to select a GPU and `ISHAN_RUN_ROOT` to an absolute output path if you want the files on another disk. Use a separate output path per concurrent run. W&B logs locally by default.
+
+## Output files
+
+The launcher writes to `runs/ishan_v2/` by default.
+
+| Path relative to the output folder | Contents |
+| --- | --- |
+| `train.log`, `wandb/` | Console and experiment logs |
+| `checkpoints/active_matter-4frames-cnn-jepa-ishan_v2/` | Encoder and predictor snapshots, plus `last.pt` for restart |
+| `eval/ishan_v2.npz` | Frozen features in the format expected by `score.py` |
+| `eval/results.json` | Linear and kNN probe results and diagnostics |
+| `eval/validation.txt`, `eval/test.txt` | Official MSE scores and receipts |
+
+## Repository guide
+
+- [`physics_jepa/`](physics_jepa/) contains the model, data loader, and training losses. [`scripts/eval/`](scripts/eval/) contains the frozen-encoder evaluator.
+- [`docs/`](docs/) keeps [v3 results](docs/POOLED_SLOW_SVREG_V3_RESULTS.md), earlier results, [plain SVReg diagnostics](docs/plain_svreg/), and the [project brief and plan](docs/project/). [`papers/`](papers/) holds the references.
+- [`archive/nyu_burst/`](archive/nyu_burst/) contains the original NYU-specific launchers and plain SVReg experiments for reference. Use the two commands above for the GPU handoff.
+
+The baseline code comes from [Representation Learning for Spatiotemporal Physical Systems](https://arxiv.org/abs/2603.13227).
