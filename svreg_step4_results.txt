@@ -1,0 +1,56 @@
+SVReg step 4 results
+December 7, 2026
+
+Finding
+
+The final SVReg checkpoint showed near-complete collapse across clips on both
+sampled splits. On validation, relative clip spread fell from 58.15% at epoch 2
+to 0.00599% at epoch 30. At epoch 30, mean pairwise cosine similarity was
+0.9999999965, and the top five directions accounted for 91.61% of the small
+amount of variance that remained in the pooled clip embeddings.
+
+At epoch 30, the fraction of validation feature-map variance left after
+subtracting the mean at each spatial position was 1.77e-9. Almost all the
+feature-map variance came from a spatial pattern shared by the clips. SVReg
+pooled positions and clips together during training, so that shared spatial
+pattern could contribute variance even when the features hardly changed with
+the input. The final training run's validation embedding prediction MSE was
+4.03e-5. The alpha and zeta prediction scores require the later probe evaluation.
+
+Method
+
+Ran the frozen seed-42 SVReg encoder at epochs 2, 10, and 30. Used the same
+512 evenly spaced four-frame context windows per split at every epoch, with
+clean inputs. The sampled training windows covered 175 trajectories across
+45 files. The sampled validation windows covered 24 trajectories across
+16 files. The full splits contained 12,950 and 1,776 windows, respectively.
+
+Measured clip embeddings by averaging the encoder's spatial feature map.
+Relative clip spread is the centered clip RMS divided by the uncentered clip
+RMS. Effective rank is the exponential of the entropy of the normalized
+covariance eigenvalues, with an upper bound of 128. The map rank uses all spatial
+positions. The fixed-position variance fraction compares variance across clips
+at matched positions with total feature-map variance.
+
+Measured values
+
+Split  Epoch    Clip RMS   Relative spread        Mean cosine   Clip rank   Top 1     Top 5    Map rank    Fixed-position fraction
+Train      2   0.419850         0.62358636      0.82160258846      1.7178  0.873847  0.992232      6.1606          0.964521
+Train     10   0.0186409        0.02451999      0.99944667993      5.0923  0.466663  0.938860      4.8930          0.00226446
+Train     30   3.18134e-5       6.18144e-5      0.99999999628      4.0598  0.633796  0.917742      7.1131          1.91497e-9
+Val        2   0.378537         0.58148271      0.86292584600      1.8535  0.849804  0.991588      6.1820          0.953320
+Val       10   0.0175834        0.02312975      0.99951598721      5.2135  0.421572  0.938046      4.8921          0.00210987
+Val       30   3.08059e-5       5.98568e-5      0.99999999651      4.0413  0.629677  0.916069      7.1131          1.76874e-9
+
+Top 1 and Top 5 are fractions of pooled clip variance explained by the first
+one and five covariance directions.
+
+Run record
+
+NYU Slurm job 63663 completed successfully on the n2c48m24 CPU partition in
+5 minutes 56 seconds. The earlier A100 job 63647 was canceled while queued.
+Full metrics, covariance spectra, and sampled window IDs are saved on NYU HPC.
+
+Metrics  /scratch/im2854/fall26/svreg/seed-42/collapse_diagnostics.json
+Job log  /scratch/im2854/dl-fall26-setup/svreg-collapse-63663.log
+Code     diagnose_svreg.py and diagnose_svreg_burst.sbatch
