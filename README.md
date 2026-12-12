@@ -1,6 +1,6 @@
 # Ishan · Active Matter JEPA
 
-The experiments build on Pooled Slow SVReg v3. The encoder learns from four-frame windows using the training split, with α and ζ reserved for frozen-encoder scoring.
+The GPU handoff covers the three Ishan editions below. All build on Pooled Slow SVReg v3 and learn from four-frame windows on the training split. The α and ζ labels are used for frozen-encoder scoring.
 
 | Version | Additions to Pooled Slow SVReg v3 | Default output |
 | --- | --- | --- |
@@ -8,11 +8,15 @@ The experiments build on Pooled Slow SVReg v3. The encoder learns from four-fram
 | [`ishan_v3`](configs/train_activematter_ishan_v3.yaml) | Barlow Twins on distant windows | `runs/ishan_v3/` |
 | [`ishan_v4`](configs/train_activematter_ishan_v4.yaml) | Barlow Twins on distant windows plus a gated residual predictor | `runs/ishan_v4/` |
 
-Compare `ishan_v4` with `ishan_v3` to measure the predictor change. The gated predictor copies the current embedding and adds a learned correction scaled by a per-channel gate initialized at 0.1. [Slow SVReg paper](https://arxiv.org/abs/2611.35007)
+## What to compare
+
+- **Ishan v2 vs. v3** measures what the spectral floor adds to Barlow Twins.
+- **Ishan v4 vs. v3** measures what the gate adds. It copies the current embedding and learns how much correction to add per channel, starting at 0.1. This may help preserve α and ζ across clips, but relying too much on copying could hide changes in the flow. Its effect on this dataset is unmeasured. [Slow SVReg paper](https://arxiv.org/abs/2611.35007)
+- Compare the linear and kNN MSE in each run's `eval/validation.txt`, including the separate α and ζ errors. Lower is better. Use the test receipts for final reporting after the configurations are fixed.
 
 ## GPU quick start
 
-Open a terminal in the `Ishan` folder. Choose the version in the command.
+Open a terminal in the `Ishan` folder and use the shared launcher for the three editions.
 
 ### 1. Set up Python and the dataset
 
@@ -32,28 +36,23 @@ hf download polymathic-ai/active_matter --repo-type dataset \
   --local-dir "$THE_WELL_DATA_DIR/active_matter"
 ```
 
-### 2. Pick a version and train
+### 2. Train all three versions
 
 ```bash
-# Barlow Twins plus the spectral floor
-bash scripts/run_ishan.sh ishan_v2 train
-
-# Barlow Twins only
-bash scripts/run_ishan.sh ishan_v3 train
-
-# Barlow Twins plus the gated residual predictor
+bash scripts/run_ishan.sh ishan_v2 train &&
+bash scripts/run_ishan.sh ishan_v3 train &&
 bash scripts/run_ishan.sh ishan_v4 train
 ```
 
 Training runs for 30 epochs. If the job stops, rerun the same command with the same output path to resume from `last.pt`. W&B logs locally by default.
 
-### 3. Evaluate the completed run
+### 3. Evaluate the completed runs
 
-Once you've chosen the final model, use the command for the version you trained. It freezes the encoder, exports embeddings, runs the linear and kNN probes, and saves the validation and test receipts.
+Once training is complete and the configurations are fixed, evaluate the three runs. The launcher freezes each encoder, exports embeddings, runs the linear and kNN probes, and saves validation and test receipts.
 
 ```bash
-bash scripts/run_ishan.sh ishan_v2 evaluate
-bash scripts/run_ishan.sh ishan_v3 evaluate
+bash scripts/run_ishan.sh ishan_v2 evaluate &&
+bash scripts/run_ishan.sh ishan_v3 evaluate &&
 bash scripts/run_ishan.sh ishan_v4 evaluate
 ```
 
@@ -74,7 +73,7 @@ Look in `runs/<version>/` by default. The official scores are in `eval/validatio
 ## Repository guide
 
 - [`physics_jepa/`](physics_jepa/) contains the model, data loader, and training losses. [`scripts/eval/`](scripts/eval/) contains the frozen-encoder evaluator.
-- [`docs/`](docs/) keeps [v3 results](docs/POOLED_SLOW_SVREG_V3_RESULTS.md), earlier results, [plain SVReg diagnostics](docs/plain_svreg/), and the [project plan](docs/project/project_plan.txt). The [project brief](project.pdf) is at the root, and [`papers/`](papers/) holds the references.
+- [`docs/`](docs/) keeps the [Pooled Slow SVReg v3 results](docs/POOLED_SLOW_SVREG_V3_RESULTS.md), earlier results, [plain SVReg diagnostics](docs/plain_svreg/), and the [project plan](docs/project/project_plan.txt). The [project brief](project.pdf) is at the root, and [`papers/`](papers/) holds the references.
 - [`archive/nyu_burst/`](archive/nyu_burst/) contains the original NYU-specific launchers and plain SVReg experiments for reference. Use the commands above for the GPU handoff.
 
 The baseline code comes from [Representation Learning for Spatiotemporal Physical Systems](https://arxiv.org/abs/2603.13227).
