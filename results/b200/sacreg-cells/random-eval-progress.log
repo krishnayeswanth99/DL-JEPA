@@ -1,0 +1,72 @@
+[random-eval] build random-init last.pt
+config: configs/train_activematter_sacreg_slow_screen.yaml
+/home/bars/venv/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+[random-init] saved 2056304 params to /home/bars/DL-JEPA/eval/cell-random/last.pt
+[random-eval] extract
+ckpt dir: /home/bars/DL-JEPA/eval/cell-random
+data dir: /home/bars/DL-JEPA/data/datasets/active_matter
+out: /home/bars/DL-JEPA/eval/cell-random-features
+config: configs/train_activematter_sacreg_slow_screen.yaml
+  no ConvEncoder_<epoch>.pth in /home/bars/DL-JEPA/eval/cell-random, using encoder from /home/bars/DL-JEPA/eval/cell-random/last.pt
+/home/bars/venv/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+  last.pt is from epoch 0
+encoder /home/bars/DL-JEPA/eval/cell-random/last.pt (2.06M params), frozen
+num_frames 4, stride 1, resolution 224, in_chans 11
+[train] 12950 windows from 175 trajectories in 45 files (T=81, raw 256x256 -> 224)
+/home/bars/venv/lib/python3.12/site-packages/torch/nn/modules/conv.py:718: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /pytorch/aten/src/ATen/native/Convolution.cpp:1024.)
+  return F.conv3d(
+  encoder output (32, 128, 14, 14) -> pooled (32, 128)
+  50/405 batches, 18s
+  100/405 batches, 32s
+  150/405 batches, 46s
+  200/405 batches, 62s
+  250/405 batches, 76s
+  300/405 batches, 89s
+  350/405 batches, 104s
+  400/405 batches, 118s
+[val] 1776 windows from 24 trajectories in 16 files (T=81, raw 256x256 -> 224)
+  encoder output (32, 128, 14, 14) -> pooled (32, 128)
+  50/56 batches, 16s
+[test] 1924 windows from 26 trajectories in 21 files (T=81, raw 256x256 -> 224)
+  encoder output (32, 128, 14, 14) -> pooled (32, 128)
+  50/61 batches, 16s
+saved features to /home/bars/DL-JEPA/eval/cell-random-features
+[random-eval] probe
+{
+  "n": {
+    "train": 12950,
+    "val": 1776,
+    "test": 1924
+  },
+  "dim": 128,
+  "collapse": {
+    "rankme_train": 26.05014007920517,
+    "frac_dims_std_below_1e-3": 0.0
+  }
+}
+linear lr=0.001 wd=0: val mse 0.3359
+linear lr=0.001 wd=0.0001: val mse 0.3359
+linear lr=0.001 wd=0.001: val mse 0.3359
+linear lr=0.001 wd=0.01: val mse 0.3361
+linear lr=0.001 wd=0.1: val mse 0.3376
+linear lr=0.01 wd=0: val mse 0.3075
+linear lr=0.01 wd=0.0001: val mse 0.3075
+linear lr=0.01 wd=0.001: val mse 0.3076
+linear lr=0.01 wd=0.01: val mse 0.3090
+linear lr=0.01 wd=0.1: val mse 0.3214
+knn selected {'k': 10, 'metric': 'euclidean', 'weighting': 'distance'}: val mse 0.2976
+{
+  "linear_val_mse": 0.3074667751789093,
+  "knn_val_mse": 0.29764074087142944,
+  "linear_test_mse": 0.29862508177757263,
+  "knn_test_mse": 0.3248043358325958
+}
+wrote /home/bars/DL-JEPA/eval/cell-random-probe
+=== RANDOM-INIT DIGEST (val split) ===
+window-level summary:   linear 0.3075  knn 0.2976
+per-trajectory linear:  mean 0.1672  (alpha 0.0446  zeta 0.2899)
+per-trajectory knn:     mean 0.1767  (alpha 0.0133  zeta 0.3401)
+teammate table row 'Random init': linear 0.117 / 0.480 / 0.298, knn 0.070 / 0.657 / 0.363
+[random-eval] ALL DONE
