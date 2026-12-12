@@ -3,16 +3,10 @@ defaults:
   - _self_
 
 train:
-  run_name: "ishan_v2"
+  run_name: "ishan_v3"
   pooled_slow_svreg:
     # Barlow Twins (Zbontar et al., 2021) on the 32 slow channels of same-trajectory pairs.
     lam_barlow: 0.5
     barlow_lag: [12, 24]  # difference in starting frame, in either direction
     barlow_offdiag_weight: 0.2
     min_barlow_pairs: 64
-
-    # One-sided floor on pooled covariance ranks 8–32, with rank 1 the largest.
-    lam_spectral: 1.0
-    spectral_first_rank: 8
-    spectral_last_rank: 32
-    spectral_floor_fraction: 0.1  # relative to the mean variance of ranks 1–32

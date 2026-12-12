@@ -1,6 +1,6 @@
-# Ishan v2 · Active Matter JEPA
+# Ishan v3 · Active Matter JEPA
 
-Ishan v2 builds on Pooled Slow SVReg v3. It adds Barlow Twins on distant windows from the same trajectory and a variance floor for weaker embedding directions. The encoder learns from four-frame windows using the training split, with α and ζ reserved for frozen-encoder scoring.
+Ishan v3 adds Barlow Twins on distant windows from the same trajectory to Pooled Slow SVReg v3. The encoder learns from four-frame windows using the training split, with α and ζ reserved for frozen-encoder scoring. The combined Barlow Twins and spectral floor experiment lives on the `ishan_v2` branch.
 
 ## Setup on the GPU machine
 
@@ -23,23 +23,23 @@ hf download polymathic-ai/active_matter --repo-type dataset \
 ## Train and evaluate
 
 ```bash
-bash scripts/run_ishan_v2.sh train
-bash scripts/run_ishan_v2.sh evaluate
+bash scripts/run_ishan_v3.sh train
+bash scripts/run_ishan_v3.sh evaluate
 ```
 
-- `train` uses the [Ishan v2 config](configs/train_activematter_ishan_v2.yaml), runs 30 epochs, and resumes from `last.pt` when you rerun it in the same output directory.
+- `train` uses the [Ishan v3 config](configs/train_activematter_ishan_v3.yaml), runs 30 epochs, and resumes from `last.pt` when you rerun it in the same output directory.
 - Run `evaluate` after choosing the final model. It freezes the encoder, exports embeddings, runs the probes, and saves the course scorer's validation and test receipts.
 - Set `CUDA_VISIBLE_DEVICES` to select a GPU and `ISHAN_RUN_ROOT` to an absolute output path if you want the files on another disk. Use a separate output path per concurrent run. W&B logs locally by default.
 
 ## Output files
 
-The launcher writes to `runs/ishan_v2/` by default.
+The launcher writes to `runs/ishan_v3/` by default.
 
 | Path relative to the output folder | Contents |
 | --- | --- |
 | `train.log`, `wandb/` | Console and experiment logs |
-| `checkpoints/active_matter-4frames-cnn-jepa-ishan_v2/` | Encoder and predictor snapshots, plus `last.pt` for restart |
-| `eval/ishan_v2.npz` | Frozen features in the format expected by `score.py` |
+| `checkpoints/active_matter-4frames-cnn-jepa-ishan_v3/` | Encoder and predictor snapshots, plus `last.pt` for restart |
+| `eval/ishan_v3.npz` | Frozen features in the format expected by `score.py` |
 | `eval/results.json` | Linear and kNN probe results and diagnostics |
 | `eval/validation.txt`, `eval/test.txt` | Official MSE scores and receipts |
 
