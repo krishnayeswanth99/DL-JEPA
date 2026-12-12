@@ -1,0 +1,499 @@
+{
+  "label_stats_train": {
+    "mean": {
+      "alpha": -3.0228571428571427,
+      "zeta": 9.022857142857143
+    },
+    "std": {
+      "alpha": 1.453878696902231,
+      "zeta": 5.210927294187698
+    }
+  },
+  "n": {
+    "train": 12950,
+    "val": 1776,
+    "test": 1924
+  },
+  "dim": 128,
+  "collapse": {
+    "rankme_train": 66.60004379601085,
+    "frac_dims_std_below_1e-3": 0.0
+  },
+  "predict_train_mean": {
+    "train": {
+      "mse_alpha": 1.0,
+      "mse_zeta": 1.0,
+      "mse": 1.0
+    },
+    "val": {
+      "mse_alpha": 0.771721601486206,
+      "mse_zeta": 0.8590425848960876,
+      "mse": 0.8153821229934692
+    },
+    "test": {
+      "mse_alpha": 0.7471053004264832,
+      "mse_zeta": 0.9750444889068604,
+      "mse": 0.8610749244689941
+    }
+  },
+  "linear": {
+    "grid_val": [
+      {
+        "lr": 0.001,
+        "wd": 0.0,
+        "mse_alpha": 0.2510809898376465,
+        "mse_zeta": 0.66650390625,
+        "mse": 0.45879244804382324
+      },
+      {
+        "lr": 0.001,
+        "wd": 0.0001,
+        "mse_alpha": 0.2510802149772644,
+        "mse_zeta": 0.6665066480636597,
+        "mse": 0.45879343152046204
+      },
+      {
+        "lr": 0.001,
+        "wd": 0.001,
+        "mse_alpha": 0.25106826424598694,
+        "mse_zeta": 0.6665167808532715,
+        "mse": 0.458792507648468
+      },
+      {
+        "lr": 0.001,
+        "wd": 0.01,
+        "mse_alpha": 0.25096309185028076,
+        "mse_zeta": 0.6666457653045654,
+        "mse": 0.4588044285774231
+      },
+      {
+        "lr": 0.001,
+        "wd": 0.1,
+        "mse_alpha": 0.2504167854785919,
+        "mse_zeta": 0.6681171655654907,
+        "mse": 0.4592669606208801
+      },
+      {
+        "lr": 0.01,
+        "wd": 0.0,
+        "mse_alpha": 0.2504185140132904,
+        "mse_zeta": 0.6533181071281433,
+        "mse": 0.45186829566955566
+      },
+      {
+        "lr": 0.01,
+        "wd": 0.0001,
+        "mse_alpha": 0.2504117488861084,
+        "mse_zeta": 0.6533226370811462,
+        "mse": 0.4518671929836273
+      },
+      {
+        "lr": 0.01,
+        "wd": 0.001,
+        "mse_alpha": 0.25035443902015686,
+        "mse_zeta": 0.6533622145652771,
+        "mse": 0.4518583416938782
+      },
+      {
+        "lr": 0.01,
+        "wd": 0.01,
+        "mse_alpha": 0.2498212307691574,
+        "mse_zeta": 0.6537720561027527,
+        "mse": 0.45179665088653564
+      },
+      {
+        "lr": 0.01,
+        "wd": 0.1,
+        "mse_alpha": 0.24718613922595978,
+        "mse_zeta": 0.6583458185195923,
+        "mse": 0.45276597142219543
+      }
+    ],
+    "selected": {
+      "lr": 0.01,
+      "wd": 0.01
+    },
+    "train": {
+      "mse_alpha": 0.2995133101940155,
+      "mse_zeta": 0.637072741985321,
+      "mse": 0.4682930111885071
+    },
+    "train_per_trajectory": {
+      "mse_alpha": 0.12139942497015,
+      "mse_zeta": 0.46064621210098267,
+      "mse": 0.29102280735969543
+    },
+    "val": {
+      "mse_alpha": 0.2498212307691574,
+      "mse_zeta": 0.6537720561027527,
+      "mse": 0.45179665088653564
+    },
+    "val_per_trajectory": {
+      "mse_alpha": 0.06656347960233688,
+      "mse_zeta": 0.4854937195777893,
+      "mse": 0.2760286033153534
+    },
+    "test": {
+      "mse_alpha": 0.2881796956062317,
+      "mse_zeta": 0.64812833070755,
+      "mse": 0.46815401315689087
+    },
+    "test_per_trajectory": {
+      "mse_alpha": 0.11624714732170105,
+      "mse_zeta": 0.4554837942123413,
+      "mse": 0.2858654856681824
+    },
+    "ridge_closed_form_sanity": {
+      "0.001": {
+        "train": 0.4682479500770569,
+        "val": 0.45189157128334045
+      },
+      "0.1": {
+        "train": 0.46824800968170166,
+        "val": 0.4518888294696808
+      },
+      "10.0": {
+        "train": 0.46831029653549194,
+        "val": 0.4516724944114685
+      },
+      "1000.0": {
+        "train": 0.5271142721176147,
+        "val": 0.4868934750556946
+      }
+    }
+  },
+  "knn": {
+    "grid_val": [
+      {
+        "k": 1,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.470426082611084,
+        "mse_zeta": 1.090055227279663,
+        "mse": 0.7802406549453735
+      },
+      {
+        "k": 5,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.32453539967536926,
+        "mse_zeta": 0.9105104804039001,
+        "mse": 0.6175229549407959
+      },
+      {
+        "k": 10,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.3261256814002991,
+        "mse_zeta": 0.8750683665275574,
+        "mse": 0.6005970239639282
+      },
+      {
+        "k": 20,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.33890724182128906,
+        "mse_zeta": 0.8590525984764099,
+        "mse": 0.5989799499511719
+      },
+      {
+        "k": 50,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.3730945587158203,
+        "mse_zeta": 0.8666906952857971,
+        "mse": 0.6198925971984863
+      },
+      {
+        "k": 100,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.3985353410243988,
+        "mse_zeta": 0.8710477352142334,
+        "mse": 0.6347915530204773
+      },
+      {
+        "k": 200,
+        "metric": "cosine",
+        "weighting": "uniform",
+        "mse_alpha": 0.42385590076446533,
+        "mse_zeta": 0.8698139786720276,
+        "mse": 0.6468349695205688
+      },
+      {
+        "k": 1,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.470426082611084,
+        "mse_zeta": 1.090055227279663,
+        "mse": 0.7802406549453735
+      },
+      {
+        "k": 5,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.3191791772842407,
+        "mse_zeta": 0.8984394669532776,
+        "mse": 0.6088093519210815
+      },
+      {
+        "k": 10,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.31621259450912476,
+        "mse_zeta": 0.8557204604148865,
+        "mse": 0.5859665274620056
+      },
+      {
+        "k": 20,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.3255845606327057,
+        "mse_zeta": 0.8311575055122375,
+        "mse": 0.5783710479736328
+      },
+      {
+        "k": 50,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.3542270362377167,
+        "mse_zeta": 0.8263075947761536,
+        "mse": 0.5902673006057739
+      },
+      {
+        "k": 100,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.377081036567688,
+        "mse_zeta": 0.8242706060409546,
+        "mse": 0.6006758213043213
+      },
+      {
+        "k": 200,
+        "metric": "cosine",
+        "weighting": "distance",
+        "mse_alpha": 0.4007408320903778,
+        "mse_zeta": 0.8192955255508423,
+        "mse": 0.6100181937217712
+      },
+      {
+        "k": 1,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.7754305005073547,
+        "mse_zeta": 1.1861047744750977,
+        "mse": 0.9807676076889038
+      },
+      {
+        "k": 5,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.6873868703842163,
+        "mse_zeta": 0.9164592623710632,
+        "mse": 0.8019230365753174
+      },
+      {
+        "k": 10,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.7007164359092712,
+        "mse_zeta": 0.8236859440803528,
+        "mse": 0.762201189994812
+      },
+      {
+        "k": 20,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.7242165207862854,
+        "mse_zeta": 0.7854728698730469,
+        "mse": 0.7548446655273438
+      },
+      {
+        "k": 50,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.7692705392837524,
+        "mse_zeta": 0.7508960962295532,
+        "mse": 0.7600833177566528
+      },
+      {
+        "k": 100,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.8012147545814514,
+        "mse_zeta": 0.7422877550125122,
+        "mse": 0.7717512845993042
+      },
+      {
+        "k": 200,
+        "metric": "euclidean",
+        "weighting": "uniform",
+        "mse_alpha": 0.8189754486083984,
+        "mse_zeta": 0.7389053106307983,
+        "mse": 0.7789403796195984
+      },
+      {
+        "k": 1,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.7754305005073547,
+        "mse_zeta": 1.1861047744750977,
+        "mse": 0.9807676076889038
+      },
+      {
+        "k": 5,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.6831613183021545,
+        "mse_zeta": 0.9120455980300903,
+        "mse": 0.7976034879684448
+      },
+      {
+        "k": 10,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.6944472789764404,
+        "mse_zeta": 0.8173309564590454,
+        "mse": 0.7558891177177429
+      },
+      {
+        "k": 20,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.7163057327270508,
+        "mse_zeta": 0.7751871347427368,
+        "mse": 0.7457464337348938
+      },
+      {
+        "k": 50,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.7604054808616638,
+        "mse_zeta": 0.737697184085846,
+        "mse": 0.7490513324737549
+      },
+      {
+        "k": 100,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.7920078635215759,
+        "mse_zeta": 0.7251248955726624,
+        "mse": 0.7585663795471191
+      },
+      {
+        "k": 200,
+        "metric": "euclidean",
+        "weighting": "distance",
+        "mse_alpha": 0.8108975291252136,
+        "mse_zeta": 0.7209255695343018,
+        "mse": 0.7659115791320801
+      }
+    ],
+    "selected": {
+      "k": 20,
+      "metric": "cosine",
+      "weighting": "distance"
+    },
+    "val": {
+      "mse_alpha": 0.3255845606327057,
+      "mse_zeta": 0.8311575055122375,
+      "mse": 0.5783710479736328
+    },
+    "val_per_trajectory": {
+      "mse_alpha": 0.08657197654247284,
+      "mse_zeta": 0.6262779235839844,
+      "mse": 0.3564249575138092
+    },
+    "test": {
+      "mse_alpha": 0.4000680148601532,
+      "mse_zeta": 0.8328552842140198,
+      "mse": 0.6164616346359253
+    },
+    "test_per_trajectory": {
+      "mse_alpha": 0.14556847512722015,
+      "mse_zeta": 0.6102727055549622,
+      "mse": 0.37792059779167175
+    }
+  },
+  "summary": {
+    "linear_val_mse": 0.45179665088653564,
+    "knn_val_mse": 0.5783710479736328,
+    "linear_test_mse": 0.46815401315689087,
+    "knn_test_mse": 0.6164616346359253
+  },
+  "meta": {
+    "ckpt_dir": "/home/bars/DL-JEPA/eval/r2-lam30",
+    "encoder_path": "/home/bars/DL-JEPA/eval/r2-lam30/last.pt",
+    "num_frames": 4,
+    "stride": 1,
+    "resolution": 224,
+    "pooling": "mean",
+    "amp": false,
+    "seed": 42,
+    "targets": [
+      "alpha",
+      "zeta"
+    ],
+    "n_encoder_params": 2056304,
+    "counts": {
+      "train": {
+        "windows": 12950,
+        "trajectories": 175
+      },
+      "val": {
+        "windows": 1776,
+        "trajectories": 24
+      },
+      "test": {
+        "windows": 1924,
+        "trajectories": 26
+      }
+    },
+    "input_noise": 0.0
+  },
+  "probe_args": {
+    "cmd": "probe",
+    "features": "/home/bars/DL-JEPA/eval/r2-lam30-features",
+    "out": "/home/bars/DL-JEPA/eval/r2-lam30-probe",
+    "device": "cuda",
+    "seed": 42,
+    "lin_lrs": [
+      0.001,
+      0.01
+    ],
+    "lin_wds": [
+      0.0,
+      0.0001,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "lin_epochs": 100,
+    "lin_batch": 256,
+    "ridge_lams": [
+      0.001,
+      0.1,
+      10.0,
+      1000.0
+    ],
+    "knn_ks": [
+      1,
+      5,
+      10,
+      20,
+      50,
+      100,
+      200
+    ],
+    "knn_metrics": [
+      "cosine",
+      "euclidean"
+    ],
+    "knn_weightings": [
+      "uniform",
+      "distance"
+    ],
+    "wandb_project": null,
+    "wandb_name": null
+  }
+}
