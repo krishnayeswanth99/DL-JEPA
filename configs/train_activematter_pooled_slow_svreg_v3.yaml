@@ -33,6 +33,7 @@ train:
   noise_std: 1.0
   run_name: "pooled-slow-svreg-v3"
   distributed: false
+  flip_inv_coeff: 0.0    # >0 makes the pooled context embedding invariant to random flips/rotations (1 extra encoder pass)
   # Pooled Slow SVReg (sim_coeff above weights the prediction MSE, same as the baselines).
   # std_coeff / cov_coeff / bcs_coeff / num_slices are unused with this loss.
   pooled_slow_svreg:
