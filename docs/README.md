@@ -17,7 +17,7 @@ git diff baseline -- . ':!docs'
 | [dataset.md](dataset.md) | How `active_matter` is generated (physics, equations, parameters, initial conditions), what is stored, and how the baseline loader turns it into training samples |
 | [arm-noanti-results.md](arm-noanti-results.md) | The noanti baseline arm: full run results, collapse-signature diagnosis, probe scores, compute accounting |
 | [sacreg-screen-progress.md](sacreg-screen-progress.md) | Our criterion's screening campaign: SACReg grid, the 15-epoch dip-peak-decline curve, two 30-epoch screening rounds (beta sweep, covariance and warmup ablations), selected configuration, official scorer readings, compute ledger |
-| [b200-teammate-runs.md](b200-teammate-runs.md) | Teammate-lane runs trained on our private B200 server: widened-encoder tests for the SVReg v3 and clip-SVReg lanes, the SIGReg flip-invariance run, official scorer results, B200 time and memory accounting |
+| [b200-final-results.md](b200-final-results.md) | Final results of seven lane models trained on our private B200 server (SIGReg flip-invariance, Pooled Slow SVReg v3 widened and flip-invariance variants, SVReg clip and widened variants, the Barlow Twins editions; test linear 0.1255 is the lowest so far), official scorer receipts, GPU, time and memory accounting |
 
 ## Conventions
 
