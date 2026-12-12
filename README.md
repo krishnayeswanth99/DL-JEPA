@@ -1,15 +1,18 @@
 # Ishan · Active Matter JEPA
 
-Both experiments build on Pooled Slow SVReg v3. The encoder learns from four-frame windows using the training split, with α and ζ reserved for frozen-encoder scoring.
+The experiments build on Pooled Slow SVReg v3. The encoder learns from four-frame windows using the training split, with α and ζ reserved for frozen-encoder scoring.
 
 | Version | Additions to Pooled Slow SVReg v3 | Default output |
 | --- | --- | --- |
 | [`ishan_v2`](configs/train_activematter_ishan_v2.yaml) | Barlow Twins on distant windows plus a spectral floor | `runs/ishan_v2/` |
 | [`ishan_v3`](configs/train_activematter_ishan_v3.yaml) | Barlow Twins on distant windows | `runs/ishan_v3/` |
+| [`ishan_v4`](configs/train_activematter_ishan_v4.yaml) | Barlow Twins on distant windows plus a gated residual predictor | `runs/ishan_v4/` |
+
+Compare `ishan_v4` with `ishan_v3` to measure the predictor change. The gated predictor copies the current embedding and adds a learned correction scaled by a per-channel gate initialized at 0.1. [Slow SVReg paper](https://arxiv.org/abs/2611.35007)
 
 ## GPU quick start
 
-Open a terminal in the `Ishan` folder. Both versions run from this folder. Choose the version in the command.
+Open a terminal in the `Ishan` folder. Choose the version in the command.
 
 ### 1. Set up Python and the dataset
 
@@ -37,6 +40,9 @@ bash scripts/run_ishan.sh ishan_v2 train
 
 # Barlow Twins only
 bash scripts/run_ishan.sh ishan_v3 train
+
+# Barlow Twins plus the gated residual predictor
+bash scripts/run_ishan.sh ishan_v4 train
 ```
 
 Training runs for 30 epochs. If the job stops, rerun the same command with the same output path to resume from `last.pt`. W&B logs locally by default.
@@ -48,13 +54,14 @@ Once you've chosen the final model, use the command for the version you trained.
 ```bash
 bash scripts/run_ishan.sh ishan_v2 evaluate
 bash scripts/run_ishan.sh ishan_v3 evaluate
+bash scripts/run_ishan.sh ishan_v4 evaluate
 ```
 
 Set `CUDA_VISIBLE_DEVICES` to select a GPU. Set `ISHAN_RUN_ROOT` to an absolute path to store outputs on another disk, and use the same path for training and evaluation. Give each version or concurrent run its own output path.
 
 ## Output files
 
-Look in `runs/ishan_v2/` or `runs/ishan_v3/` by default. The official scores are in `eval/validation.txt` and `eval/test.txt` inside that folder.
+Look in `runs/<version>/` by default. The official scores are in `eval/validation.txt` and `eval/test.txt` inside that folder.
 
 | Path relative to the output folder | Contents |
 | --- | --- |

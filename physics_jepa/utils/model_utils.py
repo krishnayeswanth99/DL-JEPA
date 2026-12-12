@@ -275,7 +275,7 @@ class ConvPredictorViTTiny(nn.Module):
         return x
 
 class ConvPredictor(nn.Module):
-    def __init__(self, dims):
+    def __init__(self, dims, gate_init=None):
         super().__init__()
         # self.thw = (time_dim, height_dim, width_dim)
         self.scale_factor = 2
@@ -285,10 +285,16 @@ class ConvPredictor(nn.Module):
             ResidualBlock(dims[0]*self.scale_factor, num_spatial_dims=2),
             nn.Conv2d(dims[0]*self.scale_factor, dims[0], kernel_size=2)
         )
+        self.residual_gate = (
+            nn.Parameter(torch.full((dims[0],), float(gate_init))) if gate_init is not None else None
+        )
 
     def forward(self, x):
-        x = self.conv(x)
-        return x
+        prediction = self.conv(x)
+        if self.residual_gate is None:
+            return prediction
+        gate = self.residual_gate.to(prediction.dtype).view(1, -1, 1, 1)
+        return x + gate * prediction
 
 class ConvDecoder(nn.Module):
     # image input: 128x128x3 channels -> embedding: 4x4x768 channels -> input size

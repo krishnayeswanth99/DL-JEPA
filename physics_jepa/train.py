@@ -336,6 +336,7 @@ class Trainer:
                 sim_coeff=self.train_cfg.sim_coeff,
                 std_coeff=self.train_cfg.std_coeff,
                 cov_coeff=self.train_cfg.cov_coeff,
+                predictor_gate_init=self.cfg.model.get("predictor_gate_init"),
             )
 
             if 'encoder_path' in self.train_cfg and self.train_cfg.encoder_path is not None:
