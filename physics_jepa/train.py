@@ -421,6 +421,10 @@ class Trainer:
                 lam_barlow=sv.get("lam_barlow", 0.0),
                 barlow_offdiag_weight=sv.get("barlow_offdiag_weight", 0.2),
                 min_barlow_pairs=sv.get("min_barlow_pairs", 64),
+                lam_spectral=sv.get("lam_spectral", 0.0),
+                spectral_first_rank=sv.get("spectral_first_rank", 8),
+                spectral_last_rank=sv.get("spectral_last_rank", 32),
+                spectral_floor_fraction=sv.get("spectral_floor_fraction", 0.1),
             )
             distprint(f"using Pooled Slow SVReg loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
 

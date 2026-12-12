@@ -10,3 +10,4 @@ train:
     barlow_lag: [12, 24]  # difference in starting frame, in either direction
     barlow_offdiag_weight: 0.2
     min_barlow_pairs: 64
+    lam_spectral: 0.0
