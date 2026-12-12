@@ -7,17 +7,21 @@ Both experiments build on Pooled Slow SVReg v3. The encoder learns from four-fra
 | [`ishan_v2`](configs/train_activematter_ishan_v2.yaml) | Barlow Twins on distant windows plus a spectral floor | `runs/ishan_v2/` |
 | [`ishan_v3`](configs/train_activematter_ishan_v3.yaml) | Barlow Twins on distant windows | `runs/ishan_v3/` |
 
-## Setup on the GPU machine
+## GPU quick start
 
-Use Linux, Python 3.11, and a CUDA-enabled PyTorch environment on one NVIDIA GPU. Run these commands from the repository root.
+Open a terminal in the `Ishan` folder. Both versions run from this folder. Choose the version in the command.
+
+### 1. Set up Python and the dataset
+
+Activate a Python 3.11 environment with CUDA-enabled PyTorch on a Linux machine with one NVIDIA GPU. Replace `/path/to/well-data` with a directory on that machine.
 
 ```bash
 python -m pip install -r requirements.txt
 python -c 'import torch; assert torch.cuda.is_available(), "CUDA is unavailable"; print(torch.cuda.get_device_name(0))'
-export THE_WELL_DATA_DIR=/absolute/path/to/well
+export THE_WELL_DATA_DIR="/path/to/well-data"
 ```
 
-`THE_WELL_DATA_DIR` is the parent of `active_matter`. The expected dataset folders are `active_matter/data/train`, `active_matter/data/valid`, and `active_matter/data/test`. To fetch the version used in the project, run this with the Hugging Face CLI.
+`THE_WELL_DATA_DIR` points to the parent of `active_matter`. If you already have the dataset, use the directory containing `active_matter/data/train`, `active_matter/data/valid`, and `active_matter/data/test`. Otherwise, download the project's pinned dataset with the Hugging Face CLI.
 
 ```bash
 hf download polymathic-ai/active_matter --repo-type dataset \
@@ -25,23 +29,32 @@ hf download polymathic-ai/active_matter --repo-type dataset \
   --local-dir "$THE_WELL_DATA_DIR/active_matter"
 ```
 
-## Train and evaluate
+### 2. Pick a version and train
 
 ```bash
+# Barlow Twins plus the spectral floor
 bash scripts/run_ishan.sh ishan_v2 train
-bash scripts/run_ishan.sh ishan_v2 evaluate
 
+# Barlow Twins only
 bash scripts/run_ishan.sh ishan_v3 train
+```
+
+Training runs for 30 epochs. If the job stops, rerun the same command with the same output path to resume from `last.pt`. W&B logs locally by default.
+
+### 3. Evaluate the completed run
+
+Once you've chosen the final model, use the command for the version you trained. It freezes the encoder, exports embeddings, runs the linear and kNN probes, and saves the validation and test receipts.
+
+```bash
+bash scripts/run_ishan.sh ishan_v2 evaluate
 bash scripts/run_ishan.sh ishan_v3 evaluate
 ```
 
-- `train` uses the selected config, runs 30 epochs, and resumes from `last.pt` when you rerun it in the same output directory. Both versions run from this folder.
-- Run `evaluate` after choosing the final model. It freezes the encoder, exports embeddings, runs the probes, and saves the course scorer's validation and test receipts.
-- Set `CUDA_VISIBLE_DEVICES` to select a GPU and `ISHAN_RUN_ROOT` to an absolute output path if you want the files on another disk. Use a distinct output path per version or concurrent run. W&B logs locally by default.
+Set `CUDA_VISIBLE_DEVICES` to select a GPU. Set `ISHAN_RUN_ROOT` to an absolute path to store outputs on another disk, and use the same path for training and evaluation. Give each version or concurrent run its own output path.
 
 ## Output files
 
-The launcher writes to `runs/<version>/` by default.
+Look in `runs/ishan_v2/` or `runs/ishan_v3/` by default. The official scores are in `eval/validation.txt` and `eval/test.txt` inside that folder.
 
 | Path relative to the output folder | Contents |
 | --- | --- |
