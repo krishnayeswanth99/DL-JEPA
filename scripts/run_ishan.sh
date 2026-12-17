@@ -2,11 +2,11 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: bash scripts/run_ishan.sh {ishan_v2|ishan_v3|ishan_v4} {train|evaluate}\n'
+    printf 'Usage: bash scripts/run_ishan.sh {ishan_v2|ishan_v3|ishan_v4|exp_a_slow64|exp_b_slow64_floor64|exp_c_slow96|exp_d_slow64_flip05} {train|evaluate}\n'
 }
 
 case "${1:-}" in
-    ishan_v2|ishan_v3|ishan_v4) version="$1" ;;
+    ishan_v2|ishan_v3|ishan_v4|exp_a_slow64|exp_b_slow64_floor64|exp_c_slow96|exp_d_slow64_flip05) version="$1" ;;
     -h|--help)
         usage
         exit 0
