@@ -63,11 +63,16 @@ mkdir -p "$SINGULARITY_CACHEDIR" "$SINGULARITY_TMPDIR" "$RUN_ROOT"
 "$CONTAINER" exec --nv --bind /scratch/$USER --overlay "$OVERLAY:ro" "$SIF" /bin/bash -c "
   set -euo pipefail
   # Activate whichever Python environment the overlay holds.
-  if [ -n \"${ENV_SETUP:-}\" ]; then ${ENV_SETUP:-}
+  if [ -n \"${ENV_SETUP:-}\" ]; then ${ENV_SETUP:-:}
   elif [ -f /ext3/env.sh ]; then source /ext3/env.sh
   elif [ -x /ext3/fall26/bin/python ]; then export PATH=/ext3/fall26/bin:\$PATH
   elif [ -x /ext3/miniforge3/bin/python ]; then export PATH=/ext3/miniforge3/bin:\$PATH
   elif [ -x /ext3/miniconda3/bin/python ]; then export PATH=/ext3/miniconda3/bin:\$PATH
+  fi
+  # Images such as Ubuntu 24.04 ship only python3; run_ishan.sh and score.py call python.
+  if ! command -v python >/dev/null; then
+    mkdir -p $RUN_ROOT/bin && ln -sf \"\$(command -v python3)\" $RUN_ROOT/bin/python
+    export PATH=$RUN_ROOT/bin:\$PATH
   fi
   echo \"python: \$(command -v python)\"
   python -c 'import torch; print(\"torch\", torch.__version__, \"cuda\", torch.cuda.is_available())'
