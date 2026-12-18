@@ -1,0 +1,10 @@
+# Experiment J: I with Barlow Twins pairs up to 48 frames apart (G's setting, which cut
+# val zeta error on the v2 encoder). Training set unchanged.
+defaults:
+  - train_activematter_exp_i_v6_flip05
+  - _self_
+
+train:
+  run_name: "exp_j_v6_flip05_lag48"
+  pooled_slow_svreg:
+    barlow_lag: [12, 48]

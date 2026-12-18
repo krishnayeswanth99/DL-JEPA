@@ -1,0 +1,10 @@
+# Experiment I: ishan_v6 encoder (nematic order + multiscale + late temporal fusion, v2 loss)
+# plus flip/rotation invariance at 0.5. The nematic-order channel is a scalar, which
+# active_matter_d4 leaves unsigned. Adds one encoder pass per step.
+defaults:
+  - train_activematter_ishan_v6
+  - _self_
+
+train:
+  run_name: "exp_i_v6_flip05"
+  flip_inv_coeff: 0.5
