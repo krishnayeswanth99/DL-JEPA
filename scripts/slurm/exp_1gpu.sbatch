@@ -21,7 +21,7 @@ NAME=${1:?usage: sbatch scripts/slurm/exp_1gpu.sbatch <experiment name>}
 export USER=${USER:-$(whoami)}
 
 REPO=${SLURM_SUBMIT_DIR:?}
-RUN_ROOT=/scratch/$USER/fall26/exp/$NAME
+RUN_ROOT=${ISHAN_RUN_ROOT:-/scratch/$USER/fall26/exp/$NAME}
 DATA_ROOT=${THE_WELL_DATA_DIR:-}
 if [[ -z "$DATA_ROOT" ]]; then
     for candidate in /scratch/$USER/data_root /scratch/$USER/data; do

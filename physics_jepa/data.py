@@ -14,6 +14,8 @@ import random
 import weakref
 from collections import OrderedDict
 
+from .utils.tensors import active_matter_nematic_order
+
 class WellDatasetForJEPA(Dataset):
     """
     Auto-discovers HDF5 shards and yields (context, target) windows from full trajectories.
@@ -43,6 +45,7 @@ class WellDatasetForJEPA(Dataset):
         rdcc_nslots: int = 1_000_003,
         rdcc_w0: float = 0.75,
         distant_pair_lag: Optional[Tuple[int, int]] = None,
+        nematic_order: bool = False,
     ):
         if split == "val":
             split = "valid"
@@ -55,6 +58,9 @@ class WellDatasetForJEPA(Dataset):
         self.stride = stride
         self.resolution = resolution
         self.noise_std = float(noise_std)
+        if nematic_order and self.dataset_name != "active_matter":
+            raise ValueError("Nematic order requires the active_matter dataset")
+        self.nematic_order = nematic_order
         self.distant_offsets = ()
         if distant_pair_lag is not None:
             min_lag, max_lag = distant_pair_lag
@@ -260,8 +266,11 @@ class WellDatasetForJEPA(Dataset):
         frames = torch.from_numpy(window).permute(3, 0, 1, 2).contiguous()
         if self.resolution is not None and tuple(frames.shape[-2:]) != tuple(self.resolution):
             frames = torch.nn.functional.interpolate(frames, size=self.resolution, mode="bilinear", align_corners=False)
+        order = active_matter_nematic_order(frames) if self.nematic_order else None
         if self.noise_std > 0:
             frames = frames + torch.randn_like(frames) * self.noise_std
+        if order is not None:
+            frames = torch.cat((frames, order), dim=0)
         return frames
 
     # ---- Worker-local file LRU ----
@@ -645,6 +654,7 @@ def get_dataset(
     subset_config_path=None,
     noise_std=0.0,
     distant_pair_lag=None,
+    nematic_order=False,
 ):
 
     resolution = (resolution, resolution) if isinstance(resolution, int) else resolution
@@ -661,6 +671,7 @@ def get_dataset(
         subset_config_path=subset_config_path,
         noise_std=noise_std,
         distant_pair_lag=distant_pair_lag,
+        nematic_order=nematic_order,
     )
 
 def get_dataset_metadata(dataset_name):
@@ -704,6 +715,7 @@ def get_train_dataloader_from_cfg(cfg, stage="train", rank=None, world_size=None
         subset_config_path=cfg.dataset.get("subset_config_path", None),
         noise_std=cfg[stage].get("noise_std", 0.0),
         distant_pair_lag=distant_pair_lag,
+        nematic_order=(cfg.get("model", {}).get("encoder") or {}).get("nematic_order", False),
     )
 
 def get_val_dataloader_from_cfg(cfg, stage="train", rank=None, world_size=None):
@@ -723,6 +735,7 @@ def get_val_dataloader_from_cfg(cfg, stage="train", rank=None, world_size=None):
         resolution=cfg.dataset.get("resolution", None),
         offset=cfg.dataset.get("offset", None),
         noise_std=cfg[stage].get("noise_std", 0.0),
+        nematic_order=(cfg.get("model", {}).get("encoder") or {}).get("nematic_order", False),
     )
 
 def get_train_dataloader(
@@ -749,6 +762,7 @@ def get_train_dataloader(
         subset_config_path=None,
         noise_std=0.0,
         distant_pair_lag=None,
+        nematic_order=False,
     ):
     dataset = get_dataset(dataset_name,
                           num_frames, 
@@ -765,6 +779,7 @@ def get_train_dataloader(
                           subset_config_path=subset_config_path,
                           noise_std=noise_std,
                           distant_pair_lag=distant_pair_lag,
+                          nematic_order=nematic_order,
                         )
     if rank == 0:
         print(f"total number of block pairs in train dataset: {len(dataset)}")
@@ -823,6 +838,7 @@ def get_val_dataloader(
         resolution=None,
         offset=None,
         noise_std=0.0,
+        nematic_order=False,
     ):
     dataset = get_dataset(dataset_name, 
                           num_frames, 
@@ -837,6 +853,7 @@ def get_val_dataloader(
                           resolution=resolution,
                           offset=offset,
                           noise_std=noise_std,
+                          nematic_order=nematic_order,
                         )
     if world_size == 1:
         sampler = None

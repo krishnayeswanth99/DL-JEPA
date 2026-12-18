@@ -227,7 +227,9 @@ class Trainer:
             if val_losses_dict is not None:
                 distprint(f"Epoch {epoch} val loss: {val_losses_dict['val/loss']}", local_rank=self.rank)
 
-            if self.rank == 0 and (epoch+1) % self.train_cfg.save_every == 0 and epoch > 0:
+            last_epoch = epoch + 1 == self.train_cfg.num_epochs
+            save_interval_reached = epoch > 0 and (epoch + 1) % self.train_cfg.save_every == 0
+            if self.rank == 0 and (last_epoch or save_interval_reached):
                 if not out_path.exists():
                     out_path.mkdir(parents=True)
                     cfg_path = out_path / f"config.yaml"
@@ -337,6 +339,7 @@ class Trainer:
                 std_coeff=self.train_cfg.std_coeff,
                 cov_coeff=self.train_cfg.cov_coeff,
                 predictor_gate_init=self.cfg.model.get("predictor_gate_init"),
+                encoder_options=self.cfg.model.get("encoder"),
             )
 
             if 'encoder_path' in self.train_cfg and self.train_cfg.encoder_path is not None:

@@ -205,16 +205,7 @@ def find_encoder_weights(ckpt_dir: Path, epoch: int | None) -> Path:
 
 
 def build_encoder(cfg) -> nn.Module:
-    """
-    ASSUMPTION: physics_jepa.model.get_model_and_loss_cnn(dims, num_res_blocks,
-    num_frames, in_chans, ...) returns (encoder, predictor, loss). We keep only
-    the encoder. in_chans follows train.py: len(train.fields) if set, else
-    dataset.num_chans (11 for active_matter).
-
-    If we change the encoder architecture, replace the body of this function
-    with our own constructor. Nothing else in the file needs to change as long
-    as forward(x) takes x of shape (B, C, T, H, W).
-    """
+    """Rebuild the training encoder from the model and input configuration."""
     from physics_jepa.model import get_model_and_loss_cnn
 
     train_cfg = cfg.get("train", {}) or {}
@@ -225,6 +216,7 @@ def build_encoder(cfg) -> nn.Module:
         list(cfg.model.num_res_blocks),
         cfg.dataset.num_frames,
         in_chans=in_chans,
+        encoder_options=cfg.model.get("encoder"),
     )
     return encoder
 

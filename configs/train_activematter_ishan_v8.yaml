@@ -1,0 +1,13 @@
+defaults:
+  - train_activematter_ishan_v6
+  - _self_
+
+dataset:
+  num_frames: 16
+
+train:
+  run_name: ishan_v8
+  batch_size: 2
+  pooled_slow_svreg:
+    # Keep the distant window outside the 16-frame context and 16-frame target.
+    barlow_lag: [32, 48]

@@ -1,22 +1,27 @@
 # Ishan · Active Matter JEPA
 
-The GPU handoff covers the three Ishan editions below. All build on Pooled Slow SVReg v3 and learn from four-frame windows on the training split. The α and ζ labels are used for frozen-encoder scoring.
+The Ishan editions below build on Pooled Slow SVReg v3 and learn from four-frame windows on the training split unless indicated. The α and ζ labels are used for frozen-encoder scoring.
 
 | Version | Additions to Pooled Slow SVReg v3 | Default output |
 | --- | --- | --- |
 | [`ishan_v2`](configs/train_activematter_ishan_v2.yaml) | Barlow Twins on distant windows plus a spectral floor | `runs/ishan_v2/` |
 | [`ishan_v3`](configs/train_activematter_ishan_v3.yaml) | Barlow Twins on distant windows | `runs/ishan_v3/` |
 | [`ishan_v4`](configs/train_activematter_ishan_v4.yaml) | Barlow Twins on distant windows plus a gated residual predictor | `runs/ishan_v4/` |
+| [`ishan_v5`](configs/train_activematter_ishan_v5.yaml) | Ishan v2 with a nematic-order input and 28×28-to-14×14 feature fusion | `runs/ishan_v5/` |
+| [`ishan_v6`](configs/train_activematter_ishan_v6.yaml) | Ishan v5 with temporal fusion after the 28×28 stage | `runs/ishan_v6/` |
+| [`ishan_v7`](configs/train_activematter_ishan_v7.yaml) | Ishan v2 with a nematic-order input | `runs/ishan_v7/` |
+| [`ishan_v8`](configs/train_activematter_ishan_v8.yaml) | Ishan v6 with 16-frame context and target windows | `runs/ishan_v8/` |
 
 ## What to compare
 
 - **Ishan v2 vs. v3** measures what the spectral floor adds to Barlow Twins.
 - **Ishan v4 vs. v3** measures what the gate adds. It copies the current embedding and learns how much correction to add per channel, starting at 0.1. This may help preserve α and ζ across clips, but relying too much on copying could hide changes in the flow. Its effect on this dataset is unmeasured. [Slow SVReg paper](https://arxiv.org/abs/2611.35007)
+- Compare **v7 vs. v2** for nematic order, **v5 vs. v7** for multiscale fusion, and **v6 vs. v5** for delayed temporal fusion. The input channel is the orientation tensor's eigenvalue gap, computed before Gaussian noise is added to the raw fields.
 - Compare the linear and kNN MSE in each run's `eval/validation.txt`, including the separate α and ζ errors. Lower is better. Use the test receipts for final reporting after the configurations are fixed.
 
 ## GPU quick start
 
-Open a terminal in the `Ishan` folder and use the shared launcher for the three editions.
+Open a terminal in the `Ishan` folder and pass the version you want to the shared launcher.
 
 ### 1. Set up Python and the dataset
 
@@ -36,24 +41,22 @@ hf download polymathic-ai/active_matter --repo-type dataset \
   --local-dir "$THE_WELL_DATA_DIR/active_matter"
 ```
 
-### 2. Train all three versions
+### 2. Train an edition
 
 ```bash
-bash scripts/run_ishan.sh ishan_v2 train &&
-bash scripts/run_ishan.sh ishan_v3 train &&
-bash scripts/run_ishan.sh ishan_v4 train
+bash scripts/run_ishan.sh ishan_v7 train
 ```
 
-Training runs for 30 epochs. If the job stops, rerun the same command with the same output path to resume from `last.pt`. W&B logs locally by default.
+Training defaults to 30 epochs. Set `ISHAN_NUM_EPOCHS` for a shorter run and use a separate `ISHAN_RUN_ROOT` for its checkpoints. If the job stops, rerun with the same settings and output path to resume from `last.pt`. W&B logs locally by default.
 
-### 3. Evaluate the completed runs
+### 3. Evaluate the completed run
 
-Once training is complete and the configurations are fixed, evaluate the three runs. The launcher freezes each encoder, exports embeddings, runs the linear and kNN probes, and saves validation and test receipts.
+Once training is complete and the configuration is fixed, evaluate the run. The launcher freezes the encoder, exports embeddings, runs the linear and kNN probes, and saves validation and test receipts.
+
+For screening, set `ISHAN_VALIDATION_ONLY=1` and use the same `ISHAN_NUM_EPOCHS` and `ISHAN_RUN_ROOT` as in training.
 
 ```bash
-bash scripts/run_ishan.sh ishan_v2 evaluate &&
-bash scripts/run_ishan.sh ishan_v3 evaluate &&
-bash scripts/run_ishan.sh ishan_v4 evaluate
+bash scripts/run_ishan.sh ishan_v7 evaluate
 ```
 
 Set `CUDA_VISIBLE_DEVICES` to select a GPU. Set `ISHAN_RUN_ROOT` to an absolute path to store outputs on another disk, and use the same path for training and evaluation. Give each version or concurrent run its own output path.
