@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+ishan_v7.npz  4    0.0487    0.2347  0.1417  0.001  0.0529  0.2876  0.1703  10
+
+receipt ishan_v7.npz  file d487f433614b  score.py da90da7af110  F 4  d 128  linear 0.1417  kNN 0.1703

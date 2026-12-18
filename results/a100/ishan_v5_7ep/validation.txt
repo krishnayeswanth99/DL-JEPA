@@ -1,0 +1,3 @@
+MSE on val
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+ishan_v5.npz  4    0.0190    0.2179  0.1185   0.01  0.0186  0.2270  0.1228  20
