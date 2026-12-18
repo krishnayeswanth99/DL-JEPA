@@ -3,12 +3,12 @@ set -euo pipefail
 
 usage() {
     printf 'Usage: bash scripts/run_ishan.sh VERSION {train|evaluate}\n'
-    printf 'Versions: ishan_v2 through ishan_v8, exp_a_slow64, exp_b_slow64_floor64, exp_c_slow96, exp_d_slow64_flip05\n'
+    printf 'Versions: ishan_v2 through ishan_v8, exp_a_slow64, exp_b_slow64_floor64, exp_c_slow96, exp_d_slow64_flip05, exp_e..exp_h\n'
     printf 'Set ISHAN_NUM_EPOCHS to override the training budget. Set ISHAN_VALIDATION_ONLY=1 for a screening run.\n'
 }
 
 case "${1:-}" in
-    ishan_v[2-8]|exp_a_slow64|exp_b_slow64_floor64|exp_c_slow96|exp_d_slow64_flip05) version="$1" ;;
+    ishan_v[2-8]|exp_a_slow64|exp_b_slow64_floor64|exp_c_slow96|exp_d_slow64_flip05|exp_e_v2_flip05|exp_f_v2_flip10|exp_g_v2_flip05_lag48|exp_h_v2_flip05_symbt) version="$1" ;;
     -h|--help)
         usage
         exit 0

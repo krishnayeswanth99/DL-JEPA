@@ -1,0 +1,8 @@
+# Experiment F: E with the flip invariance weight doubled to 1.0.
+defaults:
+  - train_activematter_exp_e_v2_flip05
+  - _self_
+
+train:
+  run_name: "exp_f_v2_flip10"
+  flip_inv_coeff: 1.0

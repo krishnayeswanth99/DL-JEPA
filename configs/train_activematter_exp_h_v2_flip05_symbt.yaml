@@ -1,0 +1,10 @@
+# Experiment H: E with symmetry-augmented slow pairs. The distant window that Barlow Twins
+# pairs with the context is passed through a random D4 symmetry (non-identity), so the slow
+# block must agree across time AND across rotations/reflections. No extra encoder pass.
+defaults:
+  - train_activematter_exp_e_v2_flip05
+  - _self_
+
+train:
+  run_name: "exp_h_v2_flip05_symbt"
+  distant_d4: true
