@@ -10,9 +10,10 @@
 #SBATCH --open-mode=append
 #SBATCH --output=/scratch/%u/logs/%x-%j.out
 
-# Train the SIGReg + pooled variance + pooled covariance + flip invariance
-# arm with the ishan v6 encoder (brief section 4 fairness retrain), then run
-# the official extraction and score.py so the job ends with its receipts:
+# Train the SIGReg baseline arm (provided code: sim 2 + bcs 1 on the
+# gaussian_matching path, std/cov inert) with the ishan v6 encoder, the
+# brief section 4 fairness retrain, then run the official extraction and
+# score.py so the job ends with its receipts:
 #   sbatch results/sbatch/sigreg_v6.sbatch
 # Submit from the repo root (the sigreg-v6-encoder branch checkout).
 # Outputs: checkpoints under <out_path>/active_matter-4frames-cnn-jepa-sigreg_v6_<date>,

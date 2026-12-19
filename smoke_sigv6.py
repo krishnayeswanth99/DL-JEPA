@@ -5,9 +5,10 @@
     CUDA_VISIBLE_DEVICES=1 /home/bars/venv/bin/python smoke_sigv6.py
 
 Checks, in order:
-  1. configs/train_activematter_sigreg_v6.yaml composes to the flip2 loss
-     coefficients (bcs 20, pool std 10, pool cov 10, flip 2, seed 42) plus the
-     three v6 encoder flags.
+  1. configs/train_activematter_sigreg_v6.yaml composes to the SIGReg
+     baseline's loss (sim 2, bcs 1, all pooled/flip terms off, seed 42)
+     plus the three v6 encoder flags, inheriting everything else from the
+     provided base config.
   2. get_model_and_loss_cnn builds the v6 encoder from the config.
   3. The training dataloader (noise_std=1.0) yields 12-channel windows.
   4. The nematic channel is computed before noise: on the same window index,
@@ -18,9 +19,11 @@ Checks, in order:
   5. active_matter_d4 on 12 channels equals (d4 on 11 channels) with the
      nematic channel of the transformed state appended, for all 8
      symmetries; the nematic channel itself only moves with the grid.
-  6. A full training step like train_jepa.pred_fn (SIGReg loss, pooled
-     std/cov, flip invariance pass) runs forward and backward; encoder
-     parameters receive gradients. Coefficients are read from the config.
+  6. A full training step like train_jepa.pred_fn (the baseline SIGReg loss;
+     the flip pass runs only when flip_inv_coeff > 0, which is 0 here, so
+     check 5 is what exercises the ported d4 transform) runs forward and
+     backward; encoder parameters receive gradients. Coefficients are read
+     from the config.
 """
 import os
 import sys
@@ -39,15 +42,15 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"   # CPU when the GPUs ar
 
 # 1. config composes to the intended training payload
 cfg = compose("configs/train_activematter_sigreg_v6.yaml")
-assert cfg.train.bcs_coeff == 20, "token SIGReg weight must be the flip2 run's 20"
-assert cfg.train.pool_std_coeff == 10 and cfg.train.pool_cov_coeff == 10, "pooled coeffs"
-assert cfg.train.flip_inv_coeff == 2, "flip coeff"
+assert cfg.train.sim_coeff == 2 and cfg.train.bcs_coeff == 1, "provided SIGReg baseline loss"
+assert cfg.train.pool_std_coeff == 0.0 and cfg.train.pool_cov_coeff == 0.0, "pooled terms off in the baseline"
+assert cfg.train.pool_bcs_coeff == 0.0 and cfg.train.flip_inv_coeff == 0.0, "flip and pooled SIGReg off"
 assert cfg.train.noise_std == 1.0 and cfg.train.num_epochs == 30 and cfg.train.batch_size == 8, "protocol"
 assert cfg.dataset.num_frames == 4, "frames"
 assert cfg.get("seed", 42) == 42, "seed lives at the top level, not under train"
 enc_cfg = cfg.model.encoder
 assert enc_cfg.nematic_order and enc_cfg.multiscale_fusion and enc_cfg.late_temporal_fusion, "encoder flags"
-print("1. config OK: bcs 20, pool 10/10, flip 2, 30 epochs, batch 8, all three flags on")
+print("1. config OK: sim 2, bcs 1, pooled and flip terms off, 30 epochs, batch 8, all three flags on")
 
 # 2. the encoder builds with the flags and the v6 geometry
 encoder, predictor, _ = get_model_and_loss_cnn(
@@ -102,7 +105,8 @@ for g in range(8):
     assert torch.allclose(out12, expect12, atol=1e-5), f"12-channel d4 mismatch at g={g}"
 print("5. d4 OK: all 8 square symmetries carry the nematic channel correctly")
 
-# 6. one pred_fn replica: SIGReg + pooled + flip, coefficients from the config
+# 6. one pred_fn replica: the baseline SIGReg loss, coefficients from the config
+# (the flip pass only runs when flip_inv_coeff > 0, which is 0 in this baseline)
 encoder.train()
 predictor = predictor.to(DEVICE)
 b = {k: v.to(DEVICE) for k, v in batch.items()}
@@ -110,9 +114,7 @@ ctx_d, tgt_d = b["context"], b["target"]
 ctx_embed = encoder(ctx_d)
 tgt_embed = encoder(tgt_d)
 pred = predictor(ctx_embed)
-g = int(torch.randint(1, 8, ()))
-flip_embed = encoder(active_matter_d4(ctx_d, g))
-pred, tgt_embed, ctx_embed, flip_embed = (t.float() for t in (pred, tgt_embed, ctx_embed, flip_embed))
+pred, tgt_embed, ctx_embed = (t.float() for t in (pred, tgt_embed, ctx_embed))
 if len(pred.shape) < 5:
     pred5, tgt5 = pred.unsqueeze(2), tgt_embed.unsqueeze(2)
 else:
@@ -122,15 +124,19 @@ loss_dict = vicreg_loss_bcs(pred5, tgt5, sim_coeff=cfg.train.sim_coeff, bcs_coef
                             pool_std_coeff=cfg.train.pool_std_coeff,
                             pool_std_target=cfg.train.pool_std_target,
                             pool_cov_coeff=cfg.train.pool_cov_coeff)
-p = ctx_embed.flatten(2).mean(-1)
-p_flip = flip_embed.flatten(2).mean(-1)
-flip_loss = F.mse_loss(p_flip, p) / (p.var(0).mean().detach() + 1e-4)
-total = loss_dict["loss"] + cfg.train.flip_inv_coeff * flip_loss
+total = loss_dict["loss"]
+if cfg.train.flip_inv_coeff > 0:
+    g = int(torch.randint(1, 8, ()))
+    flip_embed = encoder(active_matter_d4(ctx_d, g)).float()
+    p = ctx_embed.flatten(2).mean(-1)
+    p_flip = flip_embed.flatten(2).mean(-1)
+    flip_loss = F.mse_loss(p_flip, p) / (p.var(0).mean().detach() + 1e-4)
+    total = total + cfg.train.flip_inv_coeff * flip_loss
+    loss_dict['flip_inv_loss'] = flip_loss
 total.backward()
 n_grads = sum(1 for q in encoder.parameters() if q.grad is not None)
 n_params = sum(1 for _ in encoder.parameters())
 assert n_grads == n_params, f"only {n_grads}/{n_params} encoder params got gradients"
-print("6. step OK: loss", float(total), "flip term", float(flip_loss),
-      "bcs", float(loss_dict['bcs_loss']), "pool_std", float(loss_dict['pool_std_loss']),
-      "pool_cov", float(loss_dict['pool_cov_loss']))
+print("6. step OK: loss", float(total), "bcs", float(loss_dict['bcs_loss']),
+      "pool_std", float(loss_dict['pool_std_loss']), "pool_cov", float(loss_dict['pool_cov_loss']))
 print("ALL SMOKE CHECKS PASSED")

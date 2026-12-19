@@ -1,9 +1,9 @@
-# ishan_v6 encoder retrain of the SIGReg + pooled variance + pooled covariance
-# + flip invariance arm (the team's SIGReg lane criterion, flip2 run on the
-# B200 server: bcs 20 / pool std 10 / pool cov 10 / flip 2 / seed 42, values
-# taken from that run's training log). Same one-time fairness retrain as the
-# other baselines: the three encoder flags (nematic-order channel, multiscale
-# fusion, late temporal fusion) are on, the rest of the protocol is unchanged.
+# ishan_v6 encoder retrain of the SIGReg baseline arm. The baseline is the
+# provided-code run from 2026-12-04 (its resolved config is committed at
+# results/configs/active_matter-4frames-cnn-jepa-sigreg_2026-12-04_14-33-42.yaml):
+# sim 2 + bcs 1 on the gaussian_matching path (std/cov inert there), 30 epochs,
+# batch 8, seed 42, all values inherited from the base config below. Only the
+# three v6 encoder flags and the run name differ from that baseline.
 defaults:
   - train_activematter_sigreg
   - _self_
@@ -15,8 +15,4 @@ model:
     late_temporal_fusion: true
 
 train:
-  bcs_coeff: 20   # the flip2 run's actual value (its training log), not the base config's 1
-  pool_std_coeff: 10
-  pool_cov_coeff: 10
-  flip_inv_coeff: 2
   run_name: "sigreg_v6"
