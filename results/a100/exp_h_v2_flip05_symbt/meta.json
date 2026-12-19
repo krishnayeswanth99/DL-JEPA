@@ -1,0 +1,31 @@
+{
+  "ckpt_dir": "/scratch/kp3487/fall26/exp/exp_h_v2_flip05_symbt/checkpoints/active_matter-4frames-cnn-jepa-exp_h_v2_flip05_symbt",
+  "encoder_path": "/scratch/kp3487/fall26/exp/exp_h_v2_flip05_symbt/checkpoints/active_matter-4frames-cnn-jepa-exp_h_v2_flip05_symbt/ConvEncoder_29.pth",
+  "num_frames": 4,
+  "stride": 1,
+  "resolution": 224,
+  "pooling": "mean",
+  "amp": false,
+  "seed": 42,
+  "targets": [
+    "alpha",
+    "zeta"
+  ],
+  "n_encoder_params": 2056304,
+  "counts": {
+    "train": {
+      "windows": 12950,
+      "trajectories": 175
+    },
+    "val": {
+      "windows": 1776,
+      "trajectories": 24
+    },
+    "test": {
+      "windows": 1924,
+      "trajectories": 26
+    }
+  },
+  "input_noise": 0.0,
+  "data_dir": "/scratch/kp3487/data_root/active_matter"
+}

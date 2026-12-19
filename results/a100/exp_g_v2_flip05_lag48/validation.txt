@@ -1,0 +1,3 @@
+MSE on val
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/kp3487/fall26/exp/exp_g_v2_flip05_lag48/eval/exp_g_v2_flip05_lag48.npz  4    0.0143    0.2155  0.1149   0.01  0.0116  0.2529  0.1322  20
