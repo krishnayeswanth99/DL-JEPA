@@ -294,6 +294,7 @@ class Trainer:
                 sim_coeff=self.train_cfg.sim_coeff,
                 std_coeff=self.train_cfg.std_coeff,
                 cov_coeff=self.train_cfg.cov_coeff,
+                encoder_options=self.cfg.model.get("encoder"),
             )
 
             if 'encoder_path' in self.train_cfg and self.train_cfg.encoder_path is not None:

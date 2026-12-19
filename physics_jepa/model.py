@@ -8,12 +8,14 @@ from collections import defaultdict
 
 from physics_jepa.utils.model_utils import ConvEncoder, ConvPredictor, ConvDecoder
 
-def get_model_and_loss_cnn(dims, num_res_blocks, num_frames, in_chans=2, sim_coeff=25, std_coeff=25, cov_coeff=1):
+def get_model_and_loss_cnn(dims, num_res_blocks, num_frames, in_chans=2, sim_coeff=25, std_coeff=25, cov_coeff=1,
+                           encoder_options=None):
     encoder = ConvEncoder(
         dims=dims,
         in_chans=in_chans,
         num_res_blocks=num_res_blocks,
         num_frames=num_frames,
+        **(encoder_options or {}),
     )
     loss = partial(vicreg_loss_3d,
                 sim_coeff=sim_coeff,
@@ -248,19 +250,26 @@ def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024, pool_std_coeff=
     return loss_dict
 
 def active_matter_d4(x, g):
-    """Apply one of the 8 square symmetries (g = 0..7; 0 is identity) to active_matter inputs (B, 11, T, H, W).
-    Channels: c | u_x u_y | D_xx D_xy D_yx D_yy | E_xx E_xy E_yx E_yy, x along H. The box is periodic and
-    isotropic, so these map a valid state to a valid state with the same alpha and zeta; vector and tensor
-    components must be transformed along with the grid."""
+    """Apply one of the 8 square symmetries (g = 0..7; 0 is identity) to active_matter inputs (B, 11, T, H, W),
+    or (B, 12, T, H, W) when the nematic-order channel is appended. Channels: c | u_x u_y | D_xx D_xy D_yx
+    D_yy | E_xx E_xy E_yx E_yy | order, x along H. The box is periodic and isotropic, so these map a valid
+    state to a valid state with the same alpha and zeta; vector and tensor components must be transformed
+    along with the grid. The nematic-order channel is a scalar field: it follows the grid transformations and
+    never changes sign (its value is the norm of the anisotropy pair, invariant under component swaps and
+    sign flips)."""
+    C = x.shape[1]
+    if C not in (11, 12):
+        raise ValueError(f"active_matter_d4 expects 11 or 12 channels, got {C}")
     transpose, flip_h, flip_w = g & 1, g & 2, g & 4
     if transpose:   # swap x and y
-        x = x.transpose(-1, -2)[:, [0, 2, 1, 6, 5, 4, 3, 10, 9, 8, 7]]
-    sign = torch.ones(11, device=x.device, dtype=x.dtype)
+        perm = [0, 2, 1, 6, 5, 4, 3, 10, 9, 8, 7] + ([11] if C == 12 else [])
+        x = x.transpose(-1, -2)[:, perm]
+    sign = torch.ones(C, device=x.device, dtype=x.dtype)
     if flip_h:      # x -> -x
         x = x.flip(-2); sign[[1, 4, 5, 8, 9]] *= -1
     if flip_w:      # y -> -y
         x = x.flip(-1); sign[[2, 4, 5, 8, 9]] *= -1
-    return x * sign.view(1, 11, *([1] * (x.dim() - 2)))
+    return x * sign.view(1, C, *([1] * (x.dim() - 2)))
 
 def get_decoder(dims):
     return ConvDecoder(dims=dims)

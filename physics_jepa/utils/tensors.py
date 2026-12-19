@@ -14,6 +14,14 @@ from logging import getLogger
 logger = getLogger()
 
 
+def active_matter_nematic_order(frames):
+    """Return the orientation tensor's eigenvalue gap as one channel."""
+    # Active Matter stores Dxx, Dxy, Dyx, Dyy after concentration and velocity.
+    dxx, dxy, dyx, dyy = frames.narrow(-4, 3, 4).unbind(dim=-4)
+    anisotropy = torch.stack((dxx - dyy, dxy + dyx), dim=-4)
+    return torch.linalg.vector_norm(anisotropy, dim=-4, keepdim=True)
+
+
 def _no_grad_trunc_normal_(tensor, mean, std, a, b):
     # Cut & paste from PyTorch official master until it's in a few official releases - RW
     # Method based on https://people.sc.fsu.edu/~jburkardt/presentations/truncated_normal.pdf
