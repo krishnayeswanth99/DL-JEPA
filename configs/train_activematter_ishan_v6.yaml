@@ -1,0 +1,12 @@
+defaults:
+  - train_activematter_ishan_v2
+  - _self_
+
+model:
+  encoder:
+    nematic_order: true
+    multiscale_fusion: true
+    late_temporal_fusion: true
+
+train:
+  run_name: ishan_v6

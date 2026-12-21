@@ -1,0 +1,9 @@
+# Experiment E: ishan_v2 (32-channel slow block) plus flip/rotation invariance at 0.5.
+# Same flip setting as D, but without widening the slow block, which hurt in A-C.
+defaults:
+  - train_activematter_ishan_v2
+  - _self_
+
+train:
+  run_name: "exp_e_v2_flip05"
+  flip_inv_coeff: 0.5

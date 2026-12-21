@@ -1,0 +1,10 @@
+defaults:
+  - train_activematter_ishan_v3
+  - _self_
+
+model:
+  # Learn one gate per channel for the correction added to the context embedding.
+  predictor_gate_init: 0.1
+
+train:
+  run_name: "ishan_v4"

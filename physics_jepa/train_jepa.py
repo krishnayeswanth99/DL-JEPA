@@ -29,7 +29,15 @@ class JepaTrainer(Trainer):
         pred, tgt_embed = pred.float(), tgt_embed.float()   # no-op when already fp32
 
         # Compute loss on projected embeddings
-        if getattr(loss_fn, "uses_ctx", False):
+        if "distant_context" in batch:
+            distant = batch["distant_context"].to(ctx_embed.device, non_blocking=True)
+            if self.train_cfg.get('distant_d4', False):
+                # Symmetry-augmented slow pairs (off by default): rotate/reflect the distant window so the
+                # Barlow Twins pair differs in both time and orientation; alpha and zeta are unchanged.
+                distant = active_matter_d4(distant, int(torch.randint(1, 8, ())))
+            distant_embed = encoder(distant)
+            loss_dict = loss_fn(pred, tgt_embed, ctx_embed, distant_embed)
+        elif getattr(loss_fn, "uses_ctx", False):
             # Pooled Slow SVReg also needs the context embedding (slowness term + variance floors).
             loss_dict = loss_fn(pred, tgt_embed, ctx_embed)
         elif len(pred.shape) < 5:

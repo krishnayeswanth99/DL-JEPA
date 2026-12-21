@@ -1,0 +1,11 @@
+{
+  "model": "ishan_v5",
+  "num_frames": 4,
+  "completed_epochs": 7,
+  "slurm_job_id": "83335",
+  "encoder_path": "/scratch/im2854/fall26/screen7-83334/ishan_v5/checkpoints/active_matter-4frames-cnn-jepa-ishan_v5/ConvEncoder_6.pth",
+  "pooling": "mean",
+  "amp": false,
+  "embedding_receipt": "4828d5e962c9",
+  "score_py_receipt": "da90da7af110"
+}

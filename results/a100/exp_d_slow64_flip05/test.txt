@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/kp3487/fall26/exp/exp_d_slow64_flip05/eval/exp_d_slow64_flip05.npz  4    0.0316    0.2068  0.1192   0.01  0.0153  0.2175  0.1164  20
+
+receipt exp_d_slow64_flip05.npz  file 6066c3dc8f5b  score.py da90da7af110  F 4  d 128  linear 0.1192  kNN 0.1164

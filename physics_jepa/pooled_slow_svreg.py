@@ -6,6 +6,8 @@
       + beta     * slowness(last `num_slow` channels of pooled ctx vs pooled tgt)
       + lam_band_glob * Band(pooled ctx and tgt + queue, all channels)            [v3]
       + lam_band_slow * Band(pooled ctx and tgt + queue, last `num_slow` channels) [v3]
+      + lam_barlow * BarlowTwins(pooled slow channels of distant pairs)          [Ishan v2]
+      + lam_spectral * variance floor on selected pooled covariance ranks        [Ishan v2]
 
 SVReg (Ren et al. 2026, "The Content-Geometry Tradeoff in World Models"):
     R(Z) = E_u[ max(0, gamma - std(Z u))^2 ],  u uniform on the unit sphere.
@@ -75,6 +77,34 @@ def relative_band(rows, u, low, high, eps=1e-6):
     return (F.relu(low - r).pow(2) + F.relu(r - high).pow(2)).mean()
 
 
+def barlow_twins(pairs, offdiag_weight, eps=1e-4):
+    """Cross-correlation of paired slow features, shaped (pairs, two views, channels)."""
+    with torch.autocast(device_type=pairs.device.type, enabled=False):
+        pairs = pairs.float()
+        centered = pairs - pairs.mean(dim=0)
+        normalized = centered * (centered.square().mean(dim=0) + eps).rsqrt()
+        context, distant = normalized.unbind(dim=1)
+        correlation = context.T @ distant / pairs.shape[0]
+        diagonal = correlation.diagonal()
+        offdiagonal = correlation - torch.diag(diagonal)
+        invariance = (diagonal - 1).square().mean()
+        redundancy = offdiagonal.square().sum() / max(diagonal.numel() * (diagonal.numel() - 1), 1)
+    return invariance + offdiag_weight * redundancy
+
+
+def spectral_variance_floor(rows, first_rank, last_rank, fraction, eps=1e-6):
+    """Raise selected covariance eigenvalues relative to the leading directions."""
+    with torch.autocast(device_type=rows.device.type, enabled=False):
+        rows = rows.float()
+        centered = rows - rows.mean(dim=0)
+        covariance = centered.T @ centered / rows.shape[0]
+        variances = torch.linalg.eigvalsh(covariance).flip(dims=(0,)).clamp_min(0)
+        # Keep gradients on the weaker directions so lowering stronger ones cannot pay the penalty.
+        reference = variances[:last_rank].mean().detach().clamp_min(eps)
+        selected = variances[first_rank - 1:last_rank] / reference
+        return F.relu(fraction - selected).square().mean()
+
+
 def _with_grad_scale(g, k):
     """Value g, gradient k * dg (live rows stand in for the detached queue rows)."""
     return g + (k - 1.0) * (g - g.detach())
@@ -97,7 +127,10 @@ class PooledSlowSVRegLoss(nn.Module):
     def __init__(self, sim_coeff=2.0, lam_tok=10.0, lam_glob=10.0, beta=0.5,
                  gamma_tok=1.0, gamma_glob=0.5, num_dirs=512, num_slow=16,
                  queue_rows=512, min_glob_rows=32,
-                 lam_band_glob=0.0, lam_band_slow=0.0, band_low=0.5, band_high=2.0):
+                 lam_band_glob=0.0, lam_band_slow=0.0, band_low=0.5, band_high=2.0,
+                 lam_barlow=0.0, barlow_offdiag_weight=0.2, min_barlow_pairs=64,
+                 lam_spectral=0.0, spectral_first_rank=8, spectral_last_rank=32,
+                 spectral_floor_fraction=0.1):
         super().__init__()
         self.sim_coeff, self.lam_tok, self.lam_glob, self.beta = sim_coeff, lam_tok, lam_glob, beta
         self.gamma_tok, self.gamma_glob = gamma_tok, gamma_glob
@@ -105,17 +138,42 @@ class PooledSlowSVRegLoss(nn.Module):
         self.queue_rows, self.min_glob_rows = queue_rows, min_glob_rows
         self.lam_band_glob, self.lam_band_slow = lam_band_glob, lam_band_slow
         self.band_low, self.band_high = band_low, band_high
-        self.queue = []
+        self.lam_barlow = lam_barlow
+        self.barlow_offdiag_weight = barlow_offdiag_weight
+        self.min_barlow_pairs = min_barlow_pairs
+        self.lam_spectral = lam_spectral
+        self.spectral_first_rank = spectral_first_rank
+        self.spectral_last_rank = spectral_last_rank
+        self.spectral_floor_fraction = spectral_floor_fraction
+        if not (lam_barlow >= 0 and lam_spectral >= 0):
+            raise ValueError("Barlow Twins and spectral floor weights must be nonnegative.")
+        if lam_barlow and (not 2 <= min_barlow_pairs <= queue_rows // 2 or barlow_offdiag_weight < 0):
+            raise ValueError("Barlow Twins needs at least two pairs, a queue with room for them, and a nonnegative off-diagonal weight.")
+        if lam_spectral and (not 1 <= spectral_first_rank <= spectral_last_rank or not 0 < spectral_floor_fraction <= 1):
+            raise ValueError("The spectral floor needs an ordered positive rank range and a fraction in (0, 1].")
+        self.reset_queue()
 
     def reset_queue(self):
         self.queue = []
+        self.pair_queue = None
 
     def _push(self, rows):
         self.queue.append(rows.detach())
         while sum(q.shape[0] for q in self.queue) > self.queue_rows and len(self.queue) > 1:
             self.queue.pop(0)
 
-    def forward(self, pred, tgt, ctx):
+    def _distant_pair_loss(self, context_slow, distant, zero):
+        if distant is None:
+            raise ValueError("Barlow Twins needs a distant training window for each context.")
+        distant_slow = _to_5d(distant)[:, -self.num_slow:].float().mean(dim=(2, 3, 4))
+        live = torch.stack((context_slow, distant_slow), dim=1)
+        pairs = live if self.pair_queue is None else torch.cat([self.pair_queue, live], dim=0)
+        self.pair_queue = pairs[-(self.queue_rows // 2):].detach()
+        if pairs.shape[0] < self.min_barlow_pairs:
+            return zero
+        return _with_grad_scale(barlow_twins(pairs, self.barlow_offdiag_weight), pairs.shape[0] / live.shape[0])
+
+    def forward(self, pred, tgt, ctx, distant=None):
         pred, tgt, ctx = _to_5d(pred), _to_5d(tgt), _to_5d(ctx)
         repr_loss = F.mse_loss(pred, tgt)
 
@@ -135,6 +193,10 @@ class PooledSlowSVRegLoss(nn.Module):
         n_rows = n_live + (0 if extra is None else extra.shape[0])
         zero = pooled.new_zeros(())
         band_glob, band_slow, rankme_q, top_share_q = zero, zero, zero, zero
+        spectral_loss = zero
+        use_spectral = self.training and self.lam_spectral > 0
+        if use_spectral and self.spectral_last_rank > C:
+            raise ValueError("The spectral floor rank range exceeds the encoder width.")
         if n_rows >= self.min_glob_rows:
             rows = pooled if extra is None else torch.cat([pooled, extra], 0)
             k = n_rows / n_live
@@ -147,6 +209,9 @@ class PooledSlowSVRegLoss(nn.Module):
                 u_s = _directions(self.num_slow, self.num_dirs, enc.device)
                 band_slow = _with_grad_scale(
                     relative_band(rows[:, -self.num_slow:], u_s, self.band_low, self.band_high), k)
+            if use_spectral and n_rows >= 2 * self.spectral_last_rank:
+                spectral_loss = _with_grad_scale(spectral_variance_floor(
+                    rows, self.spectral_first_rank, self.spectral_last_rank, self.spectral_floor_fraction), k)
             rankme_q, top_share_q = _spectrum_stats(rows.detach())
         else:
             svreg_glob = zero
@@ -163,6 +228,14 @@ class PooledSlowSVRegLoss(nn.Module):
         loss = (self.sim_coeff * repr_loss + self.lam_tok * svreg_tok
                 + self.lam_glob * svreg_glob + self.beta * slow_loss
                 + self.lam_band_glob * band_glob + self.lam_band_slow * band_slow)
+        extra_metrics = {}
+        if self.training and self.lam_barlow > 0:
+            barlow_loss = self._distant_pair_loss(b_ctx, distant, zero)
+            loss = loss + self.lam_barlow * barlow_loss
+            extra_metrics["barlow_loss"] = barlow_loss.detach()
+        if use_spectral:
+            loss = loss + self.lam_spectral * spectral_loss
+            extra_metrics["spectral_floor"] = spectral_loss.detach()
         with torch.no_grad():
             pooled_std = pooled.std(dim=0).mean()
             tok_between_std = tok.std(dim=0).mean()
@@ -179,4 +252,5 @@ class PooledSlowSVRegLoss(nn.Module):
             'band_slow': band_slow.detach() + 0.0 * band_slow,
             'rankme_queue': rankme_q,          # RankMe of live + queued pooled rows (128 max)
             'top_eig_share': top_share_q,      # share of pooled variance in the top direction
+            **extra_metrics,
         }

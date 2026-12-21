@@ -1,0 +1,10 @@
+defaults:
+  - train_activematter_ishan_v2
+  - _self_
+
+model:
+  encoder:
+    nematic_order: true
+
+train:
+  run_name: ishan_v7

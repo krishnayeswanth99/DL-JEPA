@@ -1,0 +1,13 @@
+defaults:
+  - train_activematter_pooled_slow_svreg_v3
+  - _self_
+
+train:
+  run_name: "ishan_v3"
+  pooled_slow_svreg:
+    # Barlow Twins (Zbontar et al., 2021) on the 32 slow channels of same-trajectory pairs.
+    lam_barlow: 0.5
+    barlow_lag: [12, 24]  # difference in starting frame, in either direction
+    barlow_offdiag_weight: 0.2
+    min_barlow_pairs: 64
+    lam_spectral: 0.0

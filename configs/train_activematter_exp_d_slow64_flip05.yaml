@@ -1,0 +1,10 @@
+# Experiment D: A plus flip/rotation invariance on the pooled context embedding, at a
+# quarter of the weight used in the v3-flip run (2.0), which helped kNN but hurt linear zeta.
+# Adds one encoder pass per step, so expect a longer run.
+defaults:
+  - train_activematter_exp_a_slow64
+  - _self_
+
+train:
+  run_name: "exp_d_slow64_flip05"
+  flip_inv_coeff: 0.5

@@ -6,6 +6,8 @@ import numpy as np
 
 from timm.models.layers import DropPath
 
+from .tensors import active_matter_nematic_order
+
 class PatchEmbed3D(nn.Module):
     """
     patchify input 3D video, then embed
@@ -92,17 +94,29 @@ class ConvEncoder(nn.Module):
                  in_chans=2,
                  num_res_blocks=[3, 3, 9, 3],
                  dims=[96, 192, 384, 768],
-                 num_frames=4):
+                 num_frames=4,
+                 *,
+                 nematic_order=False,
+                 multiscale_fusion=False,
+                 late_temporal_fusion=False):
         super().__init__()
+        if nematic_order and in_chans != 11:
+            raise ValueError("Nematic order requires all 11 active_matter input channels")
+        if multiscale_fusion and len(dims) != 5:
+            raise ValueError("Multiscale fusion requires the five-stage encoder")
+        if late_temporal_fusion and len(dims) < 4:
+            raise ValueError("Late temporal fusion requires an encoder with at least four stages")
+
+        self.nematic_order = nematic_order
         stem = nn.Sequential(
-            nn.Conv3d(in_chans, dims[0], kernel_size=(1, 4, 4), padding='same'),
+            nn.Conv3d(in_chans + int(nematic_order), dims[0], kernel_size=(1, 4, 4), padding='same'),
             LayerNorm(dims[0], data_format="channels_first"),
         )
 
         self.downsample_layers = nn.ModuleList()
         self.downsample_layers.append(stem)
 
-        if num_frames == 16:
+        if num_frames == 16 and not late_temporal_fusion:
             for i in range(len(dims)-1):
                 self.downsample_layers.append(
                     nn.Sequential(
@@ -119,14 +133,15 @@ class ConvEncoder(nn.Module):
                     )
                 )
 
-        elif num_frames == 4:
+        elif num_frames in (4, 16):
             for i in range(3):
-                stride = 2 if i % 2 == 0 else (1, 2, 2) # downsample time every other layer
-                kernel_size = 2 if i % 2 == 0 else (1, 2, 2)
+                # Bring 16 frames down to two, or preserve the existing four-frame schedule.
+                downsample_time = num_frames == 16 or i == 0 or (i == 2 and not late_temporal_fusion)
+                stride = 2 if downsample_time else (1, 2, 2)
                 self.downsample_layers.append(
                     nn.Sequential(
                         LayerNorm(dims[i], data_format="channels_first"),
-                        nn.Conv3d(in_channels=dims[i], out_channels=dims[i+1], kernel_size=kernel_size, stride=stride)#, padding=(1, 0, 0)),
+                        nn.Conv3d(in_channels=dims[i], out_channels=dims[i+1], kernel_size=stride, stride=stride),
                     )
                 )
             for i in range(3, len(dims)-1): # downsample spatial only
@@ -149,12 +164,35 @@ class ConvEncoder(nn.Module):
             raise ValueError(f"Currently supports 4 and 16 frames, input num_frames: {num_frames}")
         
         self.dims = dims
+        self.temporal_fusion = (
+            nn.Conv3d(dims[3], dims[3], kernel_size=(2, 1, 1), groups=dims[3], bias=False)
+            if late_temporal_fusion else None
+        )
+        self.multiscale_fusion = (
+            nn.Conv2d(dims[-2], dims[-1], kernel_size=1, bias=False)
+            if multiscale_fusion else None
+        )
 
     def forward(self, x, **kwargs):
-        for i in range(len(self.dims)):
-            x = self.downsample_layers[i](x)
-            x = x.squeeze(2)
-            x = self.res_blocks[i](x)
+        # Training windows already supply the gap computed before noise augmentation.
+        if self.nematic_order and x.shape[1] == 11:
+            x = torch.cat((x, active_matter_nematic_order(x)), dim=1)
+
+        for i, (downsample, blocks) in enumerate(zip(self.downsample_layers, self.res_blocks)):
+            x = downsample(x)
+            if i == 3 and self.temporal_fusion is not None:
+                # Apply the same spatial blocks to each time slice before mixing them.
+                batch, channels, frames, height, width = x.shape
+                x = blocks(x.transpose(1, 2).reshape(batch * frames, channels, height, width))
+                x = x.reshape(batch, frames, channels, height, width).transpose(1, 2)
+                x = self.temporal_fusion(x).squeeze(2)
+            else:
+                x = blocks(x.squeeze(2))
+            if self.multiscale_fusion is not None and i == len(self.dims) - 2:
+                fine_features = x
+
+        if self.multiscale_fusion is not None:
+            x = x + self.multiscale_fusion(F.avg_pool2d(fine_features, kernel_size=2))
         return x
 
 class ConvEncoderViTTiny(nn.Module):
@@ -275,7 +313,7 @@ class ConvPredictorViTTiny(nn.Module):
         return x
 
 class ConvPredictor(nn.Module):
-    def __init__(self, dims):
+    def __init__(self, dims, gate_init=None):
         super().__init__()
         # self.thw = (time_dim, height_dim, width_dim)
         self.scale_factor = 2
@@ -285,10 +323,16 @@ class ConvPredictor(nn.Module):
             ResidualBlock(dims[0]*self.scale_factor, num_spatial_dims=2),
             nn.Conv2d(dims[0]*self.scale_factor, dims[0], kernel_size=2)
         )
+        self.residual_gate = (
+            nn.Parameter(torch.full((dims[0],), float(gate_init))) if gate_init is not None else None
+        )
 
     def forward(self, x):
-        x = self.conv(x)
-        return x
+        prediction = self.conv(x)
+        if self.residual_gate is None:
+            return prediction
+        gate = self.residual_gate.to(prediction.dtype).view(1, -1, 1, 1)
+        return x + gate * prediction
 
 class ConvDecoder(nn.Module):
     # image input: 128x128x3 channels -> embedding: 4x4x768 channels -> input size

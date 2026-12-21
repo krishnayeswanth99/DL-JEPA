@@ -12,3 +12,6 @@ figures/
 */*.ipynb
 *.ipynb
 .claude
+/runs/
+/.venv/
+.DS_Store

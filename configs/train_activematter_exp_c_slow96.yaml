@@ -1,0 +1,9 @@
+# Experiment C: ishan_v2 with a 96-channel slow block (only 32 channels left free).
+defaults:
+  - train_activematter_ishan_v2
+  - _self_
+
+train:
+  run_name: "exp_c_slow96"
+  pooled_slow_svreg:
+    num_slow: 96

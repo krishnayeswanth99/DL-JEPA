@@ -8,19 +8,23 @@ from collections import defaultdict
 
 from physics_jepa.utils.model_utils import ConvEncoder, ConvPredictor, ConvDecoder
 
-def get_model_and_loss_cnn(dims, num_res_blocks, num_frames, in_chans=2, sim_coeff=25, std_coeff=25, cov_coeff=1):
+def get_model_and_loss_cnn(
+    dims, num_res_blocks, num_frames, in_chans=2, sim_coeff=25, std_coeff=25, cov_coeff=1,
+    *, predictor_gate_init=None, encoder_options=None,
+):
     encoder = ConvEncoder(
         dims=dims,
         in_chans=in_chans,
         num_res_blocks=num_res_blocks,
         num_frames=num_frames,
+        **(encoder_options or {}),
     )
     loss = partial(vicreg_loss_3d,
                 sim_coeff=sim_coeff,
                 std_coeff=std_coeff,
                 cov_coeff=cov_coeff,
                 n_chunks=5)
-    predictor = ConvPredictor(dims=list(reversed(encoder.dims))[:2])
+    predictor = ConvPredictor(dims=list(reversed(encoder.dims))[:2], gate_init=predictor_gate_init)
     
     return encoder, predictor, loss
 
@@ -247,21 +251,6 @@ def vicreg_loss_bcs(x, y, sim_coeff, bcs_coeff, num_slices=1024, pool_std_coeff=
     }
     return loss_dict
 
-def active_matter_d4(x, g):
-    """Apply one of the 8 square symmetries (g = 0..7; 0 is identity) to active_matter inputs (B, 11, T, H, W).
-    Channels: c | u_x u_y | D_xx D_xy D_yx D_yy | E_xx E_xy E_yx E_yy, x along H. The box is periodic and
-    isotropic, so these map a valid state to a valid state with the same alpha and zeta; vector and tensor
-    components must be transformed along with the grid."""
-    transpose, flip_h, flip_w = g & 1, g & 2, g & 4
-    if transpose:   # swap x and y
-        x = x.transpose(-1, -2)[:, [0, 2, 1, 6, 5, 4, 3, 10, 9, 8, 7]]
-    sign = torch.ones(11, device=x.device, dtype=x.dtype)
-    if flip_h:      # x -> -x
-        x = x.flip(-2); sign[[1, 4, 5, 8, 9]] *= -1
-    if flip_w:      # y -> -y
-        x = x.flip(-1); sign[[2, 4, 5, 8, 9]] *= -1
-    return x * sign.view(1, 11, *([1] * (x.dim() - 2)))
-
 def get_decoder(dims):
     return ConvDecoder(dims=dims)
 
@@ -271,16 +260,17 @@ def get_autoencoder(dims, in_chans=2):
     return encoder, decoder
 
 def active_matter_d4(x, g):
-    """Apply one of the 8 square symmetries (g = 0..7; 0 is identity) to active_matter inputs (B, 11, T, H, W).
+    """Apply one of the 8 square symmetries (g = 0..7; 0 is identity) to active_matter inputs.
     Channels: c | u_x u_y | D_xx D_xy D_yx D_yy | E_xx E_xy E_yx E_yy, x along H. The box is periodic and
     isotropic, so these map a valid state to a valid state with the same alpha and zeta; vector and tensor
-    components must be transformed along with the grid."""
+    components must be transformed along with the grid. A trailing nematic-order channel is a scalar."""
     transpose, flip_h, flip_w = g & 1, g & 2, g & 4
     if transpose:   # swap x and y
-        x = x.transpose(-1, -2)[:, [0, 2, 1, 6, 5, 4, 3, 10, 9, 8, 7]]
-    sign = torch.ones(11, device=x.device, dtype=x.dtype)
+        channel_order = [0, 2, 1, 6, 5, 4, 3, 10, 9, 8, 7, *range(11, x.shape[1])]
+        x = x.transpose(-1, -2)[:, channel_order]
+    sign = torch.ones(x.shape[1], device=x.device, dtype=x.dtype)
     if flip_h:      # x -> -x
         x = x.flip(-2); sign[[1, 4, 5, 8, 9]] *= -1
     if flip_w:      # y -> -y
         x = x.flip(-1); sign[[2, 4, 5, 8, 9]] *= -1
-    return x * sign.view(1, 11, *([1] * (x.dim() - 2)))
+    return x * sign.view(1, -1, *([1] * (x.dim() - 2)))

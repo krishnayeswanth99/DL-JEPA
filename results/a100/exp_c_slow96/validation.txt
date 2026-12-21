@@ -1,0 +1,3 @@
+MSE on val
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/kp3487/fall26/exp/exp_c_slow96/eval/exp_c_slow96.npz  4    0.0121    0.2727  0.1424   0.01  0.0111  0.3169  0.1640  10

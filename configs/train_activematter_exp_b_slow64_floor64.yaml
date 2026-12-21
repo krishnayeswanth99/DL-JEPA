@@ -1,0 +1,14 @@
+# Experiment B: A plus a spectral floor over pooled covariance ranks 8-64.
+# The floor's reference is the mean of ranks 1..last_rank, so a wider range lowers it;
+# the fraction drops to 0.05 so the tail is not forced to carry noise.
+# The floor turns on once the queue holds 2 x 64 = 128 rows (micro-batch 8 of 32).
+defaults:
+  - train_activematter_exp_a_slow64
+  - _self_
+
+train:
+  run_name: "exp_b_slow64_floor64"
+  pooled_slow_svreg:
+    spectral_first_rank: 8
+    spectral_last_rank: 64
+    spectral_floor_fraction: 0.05

@@ -1,0 +1,10 @@
+# Experiment A: ishan_v2 (v3 + Barlow Twins + spectral floor) with a 64-channel slow block.
+# num_slow also sets the Barlow Twins and slow-band block, so all three widen together.
+defaults:
+  - train_activematter_ishan_v2
+  - _self_
+
+train:
+  run_name: "exp_a_slow64"
+  pooled_slow_svreg:
+    num_slow: 64

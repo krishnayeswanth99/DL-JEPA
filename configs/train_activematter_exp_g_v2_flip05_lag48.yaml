@@ -1,0 +1,12 @@
+# Experiment G: E with Barlow Twins pairs drawn up to 48 frames apart (was 12-24).
+# zeta is better read from features that persist over the whole trajectory; longer lags
+# push the slow block toward those. Only the minimum lag limits which windows are used,
+# so the training set is unchanged.
+defaults:
+  - train_activematter_exp_e_v2_flip05
+  - _self_
+
+train:
+  run_name: "exp_g_v2_flip05_lag48"
+  pooled_slow_svreg:
+    barlow_lag: [12, 48]
