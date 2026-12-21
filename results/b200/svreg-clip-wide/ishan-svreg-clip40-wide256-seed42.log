@@ -1,0 +1,646 @@
+/home/bars/venv/lib/python3.12/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+dataset:
+  name: active_matter
+  num_frames: 4
+  num_frames_per_patch: 2
+  num_chans: 11
+  resolution: 224
+  offset: 1
+model:
+  dims:
+  - 16
+  - 32
+  - 64
+  - 256
+  - 128
+  num_res_blocks:
+  - 3
+  - 3
+  - 3
+  - 9
+  - 3
+  name: cnn
+  objective: jepa
+ft:
+  num_epochs: 100
+  lr: 0.001
+  batch_size: 32
+  report_every: 100
+  save_every: 10
+  head_type: linear
+  embeddings_dir: ./embeddings
+  task: regression
+  use_attentive_pooling: false
+  lr_scheduler: cosine
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 0
+  weight_decay: 0.01
+  noise_std: 0.0
+  run_name: activematter-jepa-FT
+  distributed: false
+train:
+  num_epochs: 30
+  batch_size: 8
+  target_global_batch_size: 256
+  report_every: 100
+  save_every: 2
+  include_labels: false
+  sim_coeff: 2
+  std_coeff: 40
+  cov_coeff: 2
+  bcs_coeff: 1
+  num_slices: 1024
+  predict_n_steps: false
+  lr_scheduler: cosine
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 1.0e-06
+  lr: 0.001
+  weight_decay: 0.05
+  noise_std: 1.0
+  run_name: svreg
+  distributed: false
+out_path: /home/bars/DL-JEPA/runs
+cache_path: /home/bars/DL-JEPA/dataset_cache-ishan
+
+Adding Gaussian noise with std 1.0
+Found 12950 examples
+Physical params: {'active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_1.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_1.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_1.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_1.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(9.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(9.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(9.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(9.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(9.0)]}
+total number of block pairs in train dataset: 12950
+Adding Gaussian noise with std 1.0
+Found 1776 examples
+Physical params: {'active_matter_L_10.0_zeta_1.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_1.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(1.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_11.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(11.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_13.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(13.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_15.0_alpha_-5.0.hdf5': [np.float32(-5.0), np.float32(15.0)], 'active_matter_L_10.0_zeta_17.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(17.0)], 'active_matter_L_10.0_zeta_3.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(3.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_5.0_alpha_-4.0.hdf5': [np.float32(-4.0), np.float32(5.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-2.0.hdf5': [np.float32(-2.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_7.0_alpha_-3.0.hdf5': [np.float32(-3.0), np.float32(7.0)], 'active_matter_L_10.0_zeta_9.0_alpha_-1.0.hdf5': [np.float32(-1.0), np.float32(9.0)]}
+num encoder parameters: 5793520
+num predictor parameters: 801664
+name                                  type              in→out      kernel        stride        pad           dil         groups    bias    depthwise  params        out_shape           
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+downsample_layers.0.0                 Conv3d            11→16       (1, 4, 4)     (1, 1, 1)     same          (1, 1, 1)   1         ✓                  2832                              
+downsample_layers.1.1                 Conv3d            16→32       (2, 2, 2)     (2, 2, 2)     (0, 0, 0)     (1, 1, 1)   1         ✓                  4128                              
+downsample_layers.2.1                 Conv3d            32→64       (1, 2, 2)     (1, 2, 2)     (0, 0, 0)     (1, 1, 1)   1         ✓                  8256                              
+downsample_layers.3.1                 Conv3d            64→256      (2, 2, 2)     (2, 2, 2)     (0, 0, 0)     (1, 1, 1)   1         ✓                  131328                            
+downsample_layers.4.1                 Conv2d            256→128     (2, 2)        (2, 2)        (0, 0)        (1, 1)      1         ✓                  131200                            
+res_blocks.0.0.conv                   Conv3d            16→16       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   16        ✓       ✓          5504                              
+res_blocks.0.1.conv                   Conv3d            16→16       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   16        ✓       ✓          5504                              
+res_blocks.0.2.conv                   Conv3d            16→16       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   16        ✓       ✓          5504                              
+res_blocks.1.0.conv                   Conv3d            32→32       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   32        ✓       ✓          11008                             
+res_blocks.1.1.conv                   Conv3d            32→32       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   32        ✓       ✓          11008                             
+res_blocks.1.2.conv                   Conv3d            32→32       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   32        ✓       ✓          11008                             
+res_blocks.2.0.conv                   Conv3d            64→64       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   64        ✓       ✓          22016                             
+res_blocks.2.1.conv                   Conv3d            64→64       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   64        ✓       ✓          22016                             
+res_blocks.2.2.conv                   Conv3d            64→64       (7, 7, 7)     (1, 1, 1)     (3, 3, 3)     (1, 1, 1)   64        ✓       ✓          22016                             
+res_blocks.3.0.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.1.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.2.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.3.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.4.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.5.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.6.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.7.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.3.8.conv                   Conv2d            256→256     (7, 7)        (1, 1)        (3, 3)        (1, 1)      256       ✓       ✓          12800                             
+res_blocks.4.0.conv                   Conv2d            128→128     (7, 7)        (1, 1)        (3, 3)        (1, 1)      128       ✓       ✓          6400                              
+res_blocks.4.1.conv                   Conv2d            128→128     (7, 7)        (1, 1)        (3, 3)        (1, 1)      128       ✓       ✓          6400                              
+res_blocks.4.2.conv                   Conv2d            128→128     (7, 7)        (1, 1)        (3, 3)        (1, 1)      128       ✓       ✓          6400                              
+SVReg on NVIDIA B200. Seed 42, weight 40.0, clip weight 40.0, 1024 slices, 1618 batches/epoch, accumulation 32.
+/home/bars/venv/lib/python3.12/site-packages/torch/nn/modules/conv.py:718: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /pytorch/aten/src/ATen/native/Convolution.cpp:1024.)
+  return F.conv3d(
+Epoch 1/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [46.27094268798828, 0.36660268902778625, 0.21863685548305511, 0.9198065400123596], interval seconds 3.4, peak GPU GiB 13.00
+Epoch 1/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [37.99045944213867, 0.8171214461326599, 0.029896359890699387, 0.8790090680122375], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 1/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [35.52370071411133, 3.067878246307373, 0.007303583901375532, 0.7273950576782227], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 1/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [20.796958923339844, 4.799689292907715, 0.004467743448913097, 0.2754717469215393], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 1/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [26.262866973876953, 3.838024377822876, 0.02200901322066784, 0.44266146421432495], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [19.718711853027344, 5.189187526702881, 0.007712542545050383, 0.22579586505889893], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 1/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [17.821502685546875, 2.635441541671753, 0.03270041197538376, 0.28106510639190674], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 1/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [12.330045700073242, 3.256643533706665, 0.013078730553388596, 0.13234025239944458], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [10.517534255981445, 1.9565820693969727, 0.015048990026116371, 0.1500602662563324], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [10.801429748535156, 3.1590981483459473, 0.010491538792848587, 0.10158929973840714], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [9.42867374420166, 1.5927766561508179, 0.016589652746915817, 0.1394883692264557], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 1/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [10.607063293457031, 2.234267473220825, 0.01747751235961914, 0.13598568737506866], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 1/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [9.740867614746094, 1.7000093460083008, 0.01296794693917036, 0.14555329084396362], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [6.942873954772949, 1.5854289531707764, 0.008942440152168274, 0.08535797148942947], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [9.517492294311523, 1.6307460069656372, 0.00887266919016838, 0.14752735197544098], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 1/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [7.836215972900391, 1.5946815013885498, 0.009448831900954247, 0.10672249644994736], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 1/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [4.257460594177246, 0.9102206826210022, 0.011516128666698933, 0.04940935969352722], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 1 train mean [16.644073486328125, 2.6584107875823975, 0.020212210714817047, 0.2629692852497101], validation mean [26.002676010131836, 1.8329875469207764, 0.022740112617611885, 0.5356772541999817]
+Epoch 2/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [8.041101455688477, 2.8052096366882324, 0.004550456069409847, 0.05621659755706787], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 2/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [4.428667068481445, 1.2678728103637695, 0.004888514988124371, 0.04243452474474907], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 2/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [4.529514312744141, 0.9219180941581726, 0.0068444544449448586, 0.060297492891550064], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 2/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [6.9420623779296875, 1.086969256401062, 0.01458620373159647, 0.10461689531803131], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 2/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [7.544887542724609, 1.3663264513015747, 0.019353747367858887, 0.10095211863517761], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 2/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [7.594814777374268, 3.0310163497924805, 0.0055799223482608795, 0.03273962810635567], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 2/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [4.89906120300293, 1.2287424802780151, 0.008409539237618446, 0.05262986570596695], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [6.4969682693481445, 1.270525574684143, 0.012542353942990303, 0.08635558187961578], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [3.6114842891693115, 1.0351389646530151, 0.005878786090761423, 0.032651372253894806], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [3.0264949798583984, 0.9465439319610596, 0.0030658894684165716, 0.0252692848443985], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 2/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [3.7983694076538086, 0.8250760436058044, 0.008901774883270264, 0.04480365663766861], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [8.733518600463867, 4.073980808258057, 0.0024723794776946306, 0.012166556902229786], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 2/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [5.379994869232178, 0.7321513891220093, 0.017184918746352196, 0.08070738613605499], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [2.9819631576538086, 0.7844724059104919, 0.00643901526927948, 0.028886444866657257], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 2/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [3.6454837322235107, 1.054832100868225, 0.006212912034243345, 0.03218257427215576], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [2.548189878463745, 0.8443303108215332, 0.002436270471662283, 0.019051961600780487], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 2/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [5.84060525894165, 1.4890111684799194, 0.006388412788510323, 0.06517615914344788], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 2 train mean [5.059456825256348, 1.3277086019515991, 0.007825887762010098, 0.05227513611316681], validation mean [28.823646545410156, 1.1232893466949463, 0.041108012199401855, 0.6233187913894653]
+Epoch 3/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [3.1930184364318848, 0.9093821048736572, 0.005036272574216127, 0.029320083558559418], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 3/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [2.875002384185791, 0.8076370358467102, 0.004812941886484623, 0.026680268347263336], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 3/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [6.318091869354248, 1.4462158679962158, 0.008216348476707935, 0.07742515951395035], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 3/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [3.5751895904541016, 0.7965006828308105, 0.009689070284366608, 0.039865635335445404], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 3/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [2.576174736022949, 0.7617124915122986, 0.006003526970744133, 0.02031521499156952], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 3/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [5.245058536529541, 0.7325191497802734, 0.016250265762209892, 0.07825024425983429], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 3/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [2.455808639526367, 0.675534188747406, 0.0029118196107447147, 0.024706682190299034], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 3/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [2.6508021354675293, 0.5544489622116089, 0.004221606068313122, 0.03432600200176239], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 3/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [2.4974489212036133, 0.949285626411438, 0.002395938616245985, 0.012576000764966011], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 3/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [3.3099989891052246, 0.713852047920227, 0.007752447854727507, 0.03930492699146271], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 3/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [9.66474723815918, 0.8412191867828369, 0.021587904542684555, 0.1779698133468628], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 3/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [5.291327476501465, 1.5270020961761475, 0.011524554342031479, 0.044408537447452545], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 3/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [2.408137083053589, 0.5961319804191589, 0.004362653940916061, 0.026034174486994743], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 3/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [3.1625280380249023, 0.5910184979438782, 0.007068719249218702, 0.04244355857372284], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 3/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [1.7947523593902588, 0.4599350094795227, 0.004474064335227013, 0.017397992312908173], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 3/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [2.083345890045166, 0.5569632053375244, 0.00314594735391438, 0.021089542657136917], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 3/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [3.9040870666503906, 1.376895785331726, 0.004515097476541996, 0.02424228936433792], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 3 train mean [3.341036796569824, 0.9292075037956238, 0.005677764769643545, 0.03138795495033264], validation mean [28.13956642150879, 0.6791520714759827, 0.052143488079309464, 0.6173881888389587]
+Epoch 4/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [3.069143533706665, 1.1009759902954102, 0.0037376864347606897, 0.017942100763320923], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 4/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [2.060235023498535, 0.8288409113883972, 0.0012167647946625948, 0.008847060613334179], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 4/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [3.7893264293670654, 0.38954830169677734, 0.015450541861355305, 0.05980520322918892], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 4/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [1.9131677150726318, 0.48770877718925476, 0.003657846013084054, 0.019785907119512558], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 4/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [2.9096813201904297, 0.4540579915046692, 0.00897296704351902, 0.041066162288188934], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 4/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [1.4103164672851562, 0.36704906821250916, 0.002579227089881897, 0.014326229691505432], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 4/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [2.1889379024505615, 0.7406346201896667, 0.003409934462979436, 0.014281781390309334], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 4/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [1.4655168056488037, 0.37428659200668335, 0.004922387655824423, 0.013001205399632454], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 4/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [1.0044111013412476, 0.31112805008888245, 0.00186186283826828, 0.007692011538892984], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 4/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [1.4088692665100098, 0.4101158380508423, 0.002138076350092888, 0.012577865272760391], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 4/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [2.1241917610168457, 0.5295199751853943, 0.003519251476973295, 0.023109540343284607], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 4/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [3.011496067047119, 0.5991187691688538, 0.009564747102558613, 0.035766713321208954], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 4/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [1.411031723022461, 0.42038512229919434, 0.0032992579508572817, 0.010957280173897743], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 4/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [1.5759849548339844, 0.26924964785575867, 0.005933145526796579, 0.020003996789455414], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 4/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [1.4418179988861084, 0.3169502019882202, 0.0036812450271099806, 0.01651669293642044], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 4/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [1.549800157546997, 0.4393860101699829, 0.0040641892701387405, 0.012711511924862862], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 4/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.8745709657669067, 0.2753031253814697, 0.002147946273908019, 0.005951171740889549], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 4 train mean [2.00246524810791, 0.5819013118743896, 0.003926210571080446, 0.01704034022986889], validation mean [28.32270050048828, 0.898314356803894, 0.057270508259534836, 0.6058813333511353]
+Epoch 5/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [3.326880693435669, 1.2765486240386963, 0.005557008553296328, 0.013787580654025078], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 5/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [1.3127326965332031, 0.33637329936027527, 0.001954388804733753, 0.01404526550322771], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 5/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [1.1637042760849, 0.40401360392570496, 0.0026209820061922073, 0.006270944140851498], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 5/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [2.042978286743164, 0.8355339765548706, 0.002502191811800003, 0.0067955683916807175], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 5/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [1.0935767889022827, 0.34645405411720276, 0.0020996015518903732, 0.007917115464806557], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 5/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [1.2592136859893799, 0.45065823197364807, 0.0019171525491401553, 0.007030279841274023], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 5/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [2.785158157348633, 0.3623916804790497, 0.011019431054592133, 0.040489938110113144], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 5/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.9306493401527405, 0.37065255641937256, 0.001124137663282454, 0.003609467763453722], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 5/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [1.1841284036636353, 0.3872213065624237, 0.0018646253738552332, 0.008377518504858017], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 5/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [1.5031297206878662, 0.6634127497673035, 0.0011290297843515873, 0.0032785735093057156], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 5/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [1.3946702480316162, 0.37024593353271484, 0.0020598461851477623, 0.014294615015387535], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 5/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [1.2059252262115479, 0.26814886927604675, 0.0036363042891025543, 0.013104382902383804], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 5/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.5048320889472961, 0.2008306086063385, 0.0007355745183303952, 0.0018436977406963706], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 5/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [1.1214828491210938, 0.44745180010795593, 0.0014340868219733238, 0.004230393562465906], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 5/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.6939507126808167, 0.1547408550977707, 0.0027807599399238825, 0.006830964703112841], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 5/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [1.0063155889511108, 0.4227544069290161, 0.0010442892089486122, 0.0029758806340396404], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 5/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.6887112855911255, 0.1306568682193756, 0.0026201228611171246, 0.0080648148432374], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 5 train mean [1.571669340133667, 0.4645572006702423, 0.0031307784374803305, 0.012933088466525078], validation mean [30.29594612121582, 0.31909245252609253, 0.059602465480566025, 0.6818418502807617]
+Epoch 6/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.6588984131813049, 0.20880399644374847, 0.0011655347188934684, 0.004866725765168667], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 6/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.8794945478439331, 0.31793898344039917, 0.0014236265560612082, 0.004666786640882492], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 6/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [1.7124481201171875, 0.45322293043136597, 0.004331753123551607, 0.01581830345094204], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 6/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.7485981583595276, 0.15840838849544525, 0.0025269021280109882, 0.008267631754279137], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 6/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.7020221948623657, 0.27522003650665283, 0.0010778250871226192, 0.0027117275167256594], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 6/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [1.8875693082809448, 0.8190790414810181, 0.0011728855315595865, 0.005062395706772804], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 6/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [1.1151862144470215, 0.283069908618927, 0.0013963422970846295, 0.012329816818237305], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 6/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.8666514158248901, 0.16928140819072723, 0.0018732422031462193, 0.011328971944749355], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 6/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [5.85556697845459, 0.31752651929855347, 0.015199168585240841, 0.11531367152929306], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 6/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [1.3515373468399048, 0.2773478031158447, 0.0026451919693499804, 0.017275851219892502], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 6/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.6983295679092407, 0.23125001788139343, 0.0008218477014452219, 0.005073891021311283], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 6/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.5836635828018188, 0.2137451171875, 0.0011559990234673023, 0.0027483352459967136], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 6/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.9832746982574463, 0.42248791456222534, 0.0007992909522727132, 0.0026581811252981424], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 6/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.6600303053855896, 0.3029193878173828, 0.0003988949174527079, 0.0009558926103636622], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 6/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.9716752171516418, 0.27310165762901306, 0.002181435702368617, 0.008455361239612103], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 6/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.6113632917404175, 0.1835041344165802, 0.0014587835175916553, 0.004650092218071222], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 6/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.7907705307006836, 0.18220484256744385, 0.0021647631656378508, 0.008494256995618343], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 6 train mean [1.161056637763977, 0.3416590690612793, 0.002151256427168846, 0.009792206808924675], validation mean [29.87871742248535, 0.3506399691104889, 0.06730862706899643, 0.6621268391609192]
+Epoch 7/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.5367038249969482, 0.13080810010433197, 0.0013457268942147493, 0.005531463772058487], interval seconds 1.2, peak GPU GiB 13.08
+Epoch 7/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.6443711519241333, 0.192693829536438, 0.0007458105683326721, 0.005728777498006821], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 7/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [1.1695420742034912, 0.46163210272789, 0.0012706649722531438, 0.004886281210929155], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 7/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.542681097984314, 0.14577770233154297, 0.0010041273199021816, 0.005274015478789806], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 7/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.377335786819458, 0.11043618619441986, 0.0009836913086473942, 0.0029278944712132215], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 7/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.4834378957748413, 0.19752326607704163, 0.0006766703445464373, 0.0015331133035942912], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 7/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [1.1008018255233765, 0.3580247461795807, 0.0012376902159303427, 0.008381117135286331], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 7/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [1.3130242824554443, 0.584568977355957, 0.0005776738980785012, 0.003019485389813781], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 7/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.920411229133606, 0.20203661918640137, 0.0009812136413529515, 0.011927234940230846], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 7/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [2.662658452987671, 1.2078356742858887, 0.0006933101685717702, 0.005481368862092495], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 7/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [1.3549273014068604, 0.1989459991455078, 0.0022895627189427614, 0.021636318415403366], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 7/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.9101358652114868, 0.3318973779678345, 0.0018106040079146624, 0.004347924143075943], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 7/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.624829888343811, 0.2673264741897583, 0.0006974308053031564, 0.0015569932293146849], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 7/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.5485034584999084, 0.20512913167476654, 0.0009321144316345453, 0.0025240147951990366], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 7/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.42137953639030457, 0.12345913052558899, 0.0011313323630020022, 0.0032301992177963257], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 7/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.8986010551452637, 0.24069172143936157, 0.0009338136296719313, 0.009496625512838364], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 7/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [1.8560975790023804, 0.5126048922538757, 0.003576839342713356, 0.017195355147123337], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 7 train mean [1.024823784828186, 0.3041044771671295, 0.0017219778383150697, 0.008693411946296692], validation mean [31.3917179107666, 0.2852065861225128, 0.08778689056634903, 0.6827459335327148]
+Epoch 8/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.4859394133090973, 0.12775391340255737, 0.0015342570841312408, 0.004226532764732838], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 8/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.34850722551345825, 0.13191810250282288, 0.00016993476310744882, 0.001946840318851173], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 8/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [2.6448473930358887, 1.2808977365493774, 0.000495365122333169, 0.0015809379983693361], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 8/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [1.022932767868042, 0.20662474632263184, 0.0022494634613394737, 0.0129926186054945], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.4573788046836853, 0.17610253393650055, 0.0006675703334622085, 0.001961772795766592], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.6709600687026978, 0.22759966552257538, 0.0005136663094162941, 0.004880351945757866], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.9048440456390381, 0.3043590784072876, 0.0016543178353458643, 0.005748828873038292], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 8/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [1.0991451740264893, 0.42880672216415405, 0.0009769375901669264, 0.005061356816440821], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 8/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.4811926782131195, 0.1097911074757576, 0.0010427376255393028, 0.005497524049133062], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.5049623847007751, 0.19669100642204285, 0.00028897172887809575, 0.0025005375500768423], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 8/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [3.7258248329162598, 0.20395711064338684, 0.00619386276230216, 0.0767538994550705], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [1.165571928024292, 0.10212590545415878, 0.001553222769871354, 0.02247978001832962], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 8/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.24225333333015442, 0.09333446621894836, 0.0001655137602938339, 0.0012240959331393242], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.6612805128097534, 0.27370068430900574, 0.0005977943073958158, 0.0022491842973977327], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 8/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.36592942476272583, 0.14418089389801025, 0.00011388759594410658, 0.0018253038870170712], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.4964424967765808, 0.1602441668510437, 0.0005399786750786006, 0.0038588757161051035], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 8/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.9412525296211243, 0.1156332790851593, 0.002266117837280035, 0.015483532100915909], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 8 train mean [0.8591629862785339, 0.2537602484226227, 0.0013499017804861069, 0.0074411616660654545], validation mean [30.300325393676758, 0.29072991013526917, 0.07352873682975769, 0.6694429516792297]
+Epoch 9/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.6617856025695801, 0.20947103202342987, 0.0010186650324612856, 0.005052423104643822], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 9/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.4571358263492584, 0.1736273467540741, 0.0005154551472514868, 0.0022315732203423977], interval seconds 34.8, peak GPU GiB 13.08
+Epoch 9/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.4922136962413788, 0.1364709436893463, 0.0006115433643572032, 0.004870251752436161], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 9/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.4915083646774292, 0.16392125189304352, 0.0003434581449255347, 0.0037481877952814102], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 9/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.6184852123260498, 0.20934680104255676, 0.0008490820764563978, 0.004145708866417408], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 9/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.4161430597305298, 0.12099382281303406, 0.00039007593295536935, 0.003963809460401535], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 9/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.5656894445419312, 0.15158286690711975, 0.0010409682290628552, 0.005522123537957668], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 9/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.4715501666069031, 0.1167135089635849, 0.001467040041461587, 0.004486038349568844], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 9/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.4478985667228699, 0.14116865396499634, 0.0012812191853299737, 0.0028578126803040504], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 9/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.5619245171546936, 0.13468152284622192, 0.0015211927238851786, 0.005792844574898481], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 9/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.5549144148826599, 0.23372459411621094, 0.00045909915934316814, 0.0017275313148275018], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 9/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.6721500158309937, 0.1269334852695465, 0.0022572800517082214, 0.008199796080589294], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 9/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [3.585202693939209, 1.7016072273254395, 0.0010212906636297703, 0.003528417320922017], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 9/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.7563735842704773, 0.16023273766040802, 0.0013404546771198511, 0.009557248093187809], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 9/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.5119596123695374, 0.21819889545440674, 0.0004136976203881204, 0.0014753469731658697], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 9/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.8718842267990112, 0.10441046953201294, 0.0025194580666720867, 0.01405712403357029], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 9/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [2.333775043487549, 0.13734067976474762, 0.00738315936177969, 0.044094182550907135], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 9 train mean [0.7991827726364136, 0.23868726193904877, 0.0011884970590472221, 0.006856667809188366], validation mean [31.00594139099121, 0.24971267580986023, 0.07091360539197922, 0.6917492747306824]
+Epoch 10/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.9054465889930725, 0.3547312915325165, 0.0011947189923375845, 0.0037048817612230778], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 10/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.7280189990997314, 0.22228243947029114, 0.001999134197831154, 0.005087219178676605], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 10/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.5660960078239441, 0.20566986501216888, 0.0009535313583910465, 0.0029153756331652403], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 10/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.5168333053588867, 0.16227613389492035, 0.0006103211198933423, 0.004196705762296915], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 10/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.33690130710601807, 0.06637042760848999, 0.0007435760926455259, 0.004360435530543327], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 10/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.5431942939758301, 0.1705770492553711, 0.0004033565637655556, 0.004647647961974144], interval seconds 35.8, peak GPU GiB 13.08
+Epoch 10/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [2.112032413482666, 0.91642165184021, 0.0006021977751515806, 0.006377530284225941], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 10/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [1.1219675540924072, 0.5122217535972595, 0.0005994713283143938, 0.001838630996644497], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 10/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.5456712245941162, 0.18971315026283264, 0.0007969253929331899, 0.003359198337420821], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 10/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [1.1823757886886597, 0.551271378993988, 0.00022118593915365636, 0.001774640055373311], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 10/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [1.5389353036880493, 0.6122047305107117, 0.0014932274352759123, 0.006369918584823608], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 10/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.4465058743953705, 0.15651622414588928, 0.0006905393092893064, 0.0026462965179234743], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 10/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [1.299645185470581, 0.12735410034656525, 0.003909401595592499, 0.022214021533727646], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 10/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.30380648374557495, 0.10029345005750656, 0.00043106870725750923, 0.0021494210232049227], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 10/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.3162187337875366, 0.07360534369945526, 0.0005577321862801909, 0.0036674686707556248], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 10/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.7002401947975159, 0.24048224091529846, 0.0003953204140998423, 0.005086572375148535], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 10/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.4722418785095215, 0.10699114203453064, 0.0014523558784276247, 0.005004134029150009], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 10 train mean [0.6869000792503357, 0.2082085907459259, 0.0009576345910318196, 0.0058044325560331345], validation mean [33.095767974853516, 0.2077150046825409, 0.08429040759801865, 0.7327178120613098]
+Epoch 11/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.21423321962356567, 0.06988221406936646, 0.00016325409524142742, 0.001698465901426971], interval seconds 1.4, peak GPU GiB 13.08
+Epoch 11/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [2.013895034790039, 0.3878338932991028, 0.0024858813267201185, 0.02846979908645153], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 11/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [1.8435701131820679, 0.17419849336147308, 0.00339916511438787, 0.03398016467690468], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 11/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.5708184242248535, 0.17969463765621185, 0.0010093008168041706, 0.004276427440345287], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 11/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.45534834265708923, 0.10546698421239853, 0.0006197164766490459, 0.005490642972290516], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 11/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.916054904460907, 0.44809526205062866, 9.098391456063837e-05, 0.00040562625508755445], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 11/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.40194445848464966, 0.11280649155378342, 0.0006569417309947312, 0.0037513445131480694], interval seconds 35.8, peak GPU GiB 13.08
+Epoch 11/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.3877164125442505, 0.14791235327720642, 0.00011451057798694819, 0.0021827812306582928], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 11/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.9637410640716553, 0.08403824269771576, 0.003781510517001152, 0.016110103577375412], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 11/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.29049500823020935, 0.08460169285535812, 0.0004688858753070235, 0.0025634048506617546], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 11/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.4369673728942871, 0.14081668853759766, 0.00034384545870125294, 0.0035395040176808834], interval seconds 35.7, peak GPU GiB 13.08
+Epoch 11/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.4149833619594574, 0.1402452290058136, 0.000414293201174587, 0.0029480294324457645], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 11/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.5899118185043335, 0.2242327630519867, 0.0007521647494286299, 0.002783992560580373], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 11/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.5336683988571167, 0.18521711230278015, 0.0008219718001782894, 0.003258883021771908], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 11/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.44682440161705017, 0.18953584134578705, 0.00029388736584223807, 0.0013999307993799448], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 11/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.4707432985305786, 0.14320644736289978, 0.0010281084105372429, 0.0035801513586193323], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 11/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.969902515411377, 0.25409844517707825, 0.0017774889711290598, 0.009765151888132095], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 11 train mean [0.6882874369621277, 0.2003852128982544, 0.0009837285615503788, 0.006204177625477314], validation mean [32.197879791259766, 0.1866941750049591, 0.07295815646648407, 0.7226541042327881]
+Epoch 12/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.44498366117477417, 0.15861691534519196, 0.0008143007289618254, 0.002379445359110832], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 12/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [1.4213610887527466, 0.10042165964841843, 0.003882808145135641, 0.026630137115716934], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 12/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.5194016695022583, 0.1901784986257553, 0.0006588405813090503, 0.0028172763995826244], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 12/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.4040796160697937, 0.18244418501853943, 0.00012652631266973913, 0.0008532545180059969], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 12/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.4139455258846283, 0.1783341020345688, 0.00023254005645867437, 0.001199393067508936], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 12/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.6135505437850952, 0.13513018190860748, 0.0012375111691653728, 0.007344743702560663], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 12/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.28773951530456543, 0.07974682003259659, 0.0002473692875355482, 0.002958777127787471], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 12/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.2107813060283661, 0.06384076923131943, 0.0003716136852744967, 0.0017058802768588066], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 12/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.20872771739959717, 0.0855846181511879, 6.748612213414162e-05, 0.0008714759605936706], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 12/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.46903884410858154, 0.10511943697929382, 0.0009654375026002526, 0.005504561588168144], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 12/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.3989139497280121, 0.1859416514635086, 9.834945376496762e-05, 0.0005774172022938728], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 12/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.46913865208625793, 0.14964348077774048, 0.000753643224015832, 0.0034926487132906914], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 12/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.4791545271873474, 0.19604815542697906, 0.0004358987498562783, 0.001740556675940752], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 12/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [1.3219921588897705, 0.6377164125442505, 0.0002157449343940243, 0.0009482373716309667], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 12/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.3321846127510071, 0.11616457253694534, 0.0004352872201707214, 0.0020610992796719074], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 12/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.6943066716194153, 0.30378058552742004, 0.0003604345256462693, 0.00180820282548666], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 12/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.47000908851623535, 0.1026761531829834, 0.001874871551990509, 0.004741548094898462], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 12 train mean [0.5885268449783325, 0.1730012595653534, 0.0008135243551805615, 0.005249582696706057], validation mean [32.96742248535156, 0.15084898471832275, 0.07998937368392944, 0.7366538047790527]
+Epoch 13/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.24316515028476715, 0.07889190316200256, 0.00024758241488598287, 0.001886951271444559], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 13/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.24782365560531616, 0.09878034144639969, 0.0002637252619024366, 0.0009928490035235882], interval seconds 34.7, peak GPU GiB 13.08
+Epoch 13/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.20020808279514313, 0.07669970393180847, 0.0001750774245010689, 0.0009951393585652113], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 13/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.325706422328949, 0.14530140161514282, 9.414946543984115e-05, 0.0007834408897906542], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.26570096611976624, 0.10212154686450958, 0.00025476558948867023, 0.0012816814705729485], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 13/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.4105423092842102, 0.05635760724544525, 0.0007062393706291914, 0.006739437580108643], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.7864903211593628, 0.11756236851215363, 0.0019343546591699123, 0.011849784292280674], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.7804361581802368, 0.19688741862773895, 0.0014091997873038054, 0.008257333189249039], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.2942744493484497, 0.10231159627437592, 0.0003307528095319867, 0.001910528400912881], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.24743050336837769, 0.08478043973445892, 0.0003131342527922243, 0.001633606618270278], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.20125287771224976, 0.06676331162452698, 0.0003361114067956805, 0.001357044791802764], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 13/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.4635958671569824, 0.10412780195474625, 0.0008775469614192843, 0.005505959503352642], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 13/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.763028621673584, 0.08693388104438782, 0.002190716564655304, 0.012538304552435875], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [3.41170597076416, 1.5837737321853638, 0.0010786938946694136, 0.005025266204029322], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.6846119165420532, 0.12017623335123062, 0.0025157493073493242, 0.00859073642641306], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 13/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.4979768991470337, 0.19436436891555786, 0.00021469168132171035, 0.002516512293368578], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 13/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.5377634167671204, 0.15008848905563354, 0.0007076359470374882, 0.005232024937868118], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 13 train mean [0.5376595854759216, 0.154926136136055, 0.0007466421811841428, 0.004948525223881006], validation mean [33.09785461425781, 0.14103423058986664, 0.0782356709241867, 0.7421589493751526]
+Epoch 14/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.7015269994735718, 0.13820399343967438, 0.0020410679280757904, 0.008586907759308815], interval seconds 1.2, peak GPU GiB 13.08
+Epoch 14/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.35812556743621826, 0.13132667541503906, 0.0007298385608009994, 0.0016569667495787144], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 14/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.16218486428260803, 0.06160945072770119, 0.0001928765996126458, 0.0007812725380063057], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.4535810649394989, 0.15134283900260925, 0.00042079243576154113, 0.0033515922259539366], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.2473069131374359, 0.09428444504737854, 0.00026957501540891826, 0.0011988754849880934], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 14/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.1302042156457901, 0.05732283741235733, 7.487438415409997e-05, 0.0003140891785733402], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.23186957836151123, 0.08154187351465225, 0.00046456328709609807, 0.001255082432180643], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.16580773890018463, 0.056067708879709244, 0.00020308683451730758, 0.0011387212434783578], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.24692361056804657, 0.11893709748983383, 4.5390694140223786e-05, 0.00018084461044054478], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 14/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.7244642376899719, 0.24587418138980865, 0.00026783207431435585, 0.005550064146518707], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 14/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.17730411887168884, 0.07332618534564972, 1.1046001873182831e-06, 0.0007651890045963228], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.34737318754196167, 0.12490461021661758, 0.00037461856845766306, 0.002064480446279049], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 14/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.24285921454429626, 0.1007189080119133, 8.483627607347444e-05, 0.0009506983915343881], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.4296514093875885, 0.18817488849163055, 0.00032435639877803624, 0.0010081841610372066], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 14/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.40165048837661743, 0.05528518185019493, 0.0006896277773194015, 0.006587374955415726], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.3385765254497528, 0.13472965359687805, 0.00012348097516223788, 0.0016044497024267912], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 14/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.24484676122665405, 0.09295681118965149, 0.0001944272662512958, 0.001278901007026434], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 14 train mean [0.5172141194343567, 0.15260395407676697, 0.000715987291187048, 0.004584156908094883], validation mean [32.18265151977539, 0.19186782836914062, 0.07194183021783829, 0.7230308055877686]
+Epoch 15/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.36346209049224854, 0.08397138863801956, 0.0007682411232963204, 0.0041197421960532665], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 15/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.47504082322120667, 0.122337706387043, 0.0006311352481134236, 0.005127999931573868], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 15/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [2.7891507148742676, 1.3463988304138184, 0.0005281886551529169, 0.001880640396848321], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 15/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [1.2569016218185425, 0.342828631401062, 0.001117197098210454, 0.013163913041353226], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 15/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.2931235730648041, 0.11455753445625305, 0.00044614713988266885, 0.0011540655978024006], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 15/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.2106683850288391, 0.08744138479232788, 0.0001782529870979488, 0.0007163872942328453], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.4514017701148987, 0.1285102516412735, 0.00047721737064421177, 0.0043823146261274815], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.494377076625824, 0.18724963068962097, 0.0005305034574121237, 0.0024664413649588823], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 15/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.3406534194946289, 0.10204599052667618, 0.00022093404550105333, 0.0031931018456816673], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.39275887608528137, 0.18076477944850922, 0.00018536110292188823, 0.000595371937379241], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.6755119562149048, 0.18163186311721802, 0.0006060628802515566, 0.00720014376565814], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.3624918460845947, 0.09169778227806091, 0.0008145001484081149, 0.003662906587123871], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 15/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.21547874808311462, 0.04598088935017586, 0.0005743782385252416, 0.0025135460309684277], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 15/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.5538913607597351, 0.2697286307811737, 0.0, 0.0003608529223129153], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.7584203481674194, 0.0555083267390728, 0.0034362790174782276, 0.01274881325662136], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 15/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.23865166306495667, 0.10130545496940613, 0.000380552897695452, 0.0005204660119488835], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.19526806473731995, 0.05054584890604019, 0.00022610063024330884, 0.0021283088717609644], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 15 train mean [0.4491170644760132, 0.1296573281288147, 0.000646562606561929, 0.004098490346223116], validation mean [33.66469955444336, 0.14691518247127533, 0.08398565649986267, 0.7502865195274353]
+Epoch 16/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.12840595841407776, 0.06063797324895859, 0.0, 0.00017825029499363154], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 16/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.4074845016002655, 0.09279051423072815, 0.0011172173544764519, 0.004430369473993778], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 16/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.28384286165237427, 0.07635069638490677, 0.00045349373249337077, 0.002825043397024274], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 16/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [1.497467279434204, 0.055680420249700546, 0.0025517188478261232, 0.032100941985845566], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.3576676845550537, 0.12499602884054184, 0.0007231529452838004, 0.001968738157302141], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.5504052042961121, 0.11451003700494766, 0.002221444621682167, 0.0058131832629442215], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.20762664079666138, 0.072034552693367, 0.00011530727351782843, 0.001473630778491497], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 16/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.32190707325935364, 0.1479821801185608, 2.014462552324403e-05, 0.0006284227129071951], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.24921031296253204, 0.049044590443372726, 0.0007049281848594546, 0.0030731000006198883], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.15073555707931519, 0.057562027126550674, 0.00020853102614637464, 0.0006817567627876997], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 16/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.2323785275220871, 0.0700412318110466, 0.0002040279214270413, 0.0021033738739788532], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 16/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.12438273429870605, 0.05390166491270065, 5.293256253935397e-05, 0.000361552374670282], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 16/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.26476603746414185, 0.05625791847705841, 0.001241224817931652, 0.002565029775723815], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 16/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.48166632652282715, 0.04159966856241226, 0.0007305926992557943, 0.009231082163751125], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.1864127218723297, 0.06959737092256546, 0.00015267399430740625, 0.001027775346301496], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.4510509967803955, 0.03486179932951927, 0.0009396109962835908, 0.008593574166297913], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 16/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.5634751319885254, 0.052807409316301346, 0.0007952658925205469, 0.010651242919266224], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 16 train mean [0.3900793194770813, 0.11301547288894653, 0.000601151492446661, 0.0035000487696379423], validation mean [34.69295883178711, 0.10824951529502869, 0.10024822503328323, 0.761663019657135]
+Epoch 17/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.39912158250808716, 0.12583258748054504, 0.001126077026128769, 0.0025603328831493855], interval seconds 1.2, peak GPU GiB 13.08
+Epoch 17/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.12185868620872498, 0.05143580958247185, 6.770846812287346e-05, 0.00040696829091757536], interval seconds 34.8, peak GPU GiB 13.08
+Epoch 17/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.1332855224609375, 0.047320589423179626, 0.0002161036100005731, 0.0007500051870010793], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.18946382403373718, 0.05775567889213562, 0.00045823908294551075, 0.001390572520904243], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.22456973791122437, 0.060531362891197205, 0.0005014001508243382, 0.0020862752571702003], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.220585435628891, 0.09361192584037781, 0.0002681599580682814, 0.0005658799782395363], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 17/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.1563386470079422, 0.06819308549165726, 4.358493606559932e-05, 0.00045522706932388246], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [1.1841235160827637, 0.19419333338737488, 0.006228910759091377, 0.01366451196372509], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.3878703713417053, 0.0989307090640068, 0.0007921397918835282, 0.003958084620535374], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 17/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.33433523774147034, 0.1531832218170166, 6.823323928983882e-05, 0.0006309866439551115], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.24234004318714142, 0.06796407699584961, 0.0002159031864721328, 0.0024443939328193665], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 17/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.9012784361839294, 0.04325326159596443, 0.002473776927217841, 0.017895521596074104], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.29104864597320557, 0.0568222776055336, 0.0007959684589877725, 0.003639133647084236], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.27657395601272583, 0.07237266004085541, 0.0010338400024920702, 0.002261875895783305], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 17/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.3485637307167053, 0.11222328990697861, 0.0004488231788855046, 0.0026541058905422688], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 17/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.08912304043769836, 0.033210769295692444, 9.8713360785041e-05, 0.00046882432070560753], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 17/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.18932421505451202, 0.05665701627731323, 0.0006464635371230543, 0.001253791037015617], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 17 train mean [0.3934239149093628, 0.11289720237255096, 0.0006397649995051324, 0.0035509737208485603], validation mean [34.83285903930664, 0.13326440751552582, 0.09935851395130157, 0.7647992372512817]
+Epoch 18/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.2803344130516052, 0.055023159831762314, 0.0003984543145634234, 0.0038587485905736685], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 18/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.829734206199646, 0.3031069338321686, 0.0008713338756933808, 0.004716675262898207], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 18/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.31308916211128235, 0.14033526182174683, 0.00011896216892637312, 0.0006915043340995908], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 18/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.11194126307964325, 0.03917042911052704, 0.0002929012989625335, 0.000547108706086874], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 18/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.25575122237205505, 0.04808724671602249, 0.0006909488583914936, 0.003298469353467226], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 18/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.1898469179868698, 0.06009427085518837, 0.0004554258193820715, 0.0012860336573794484], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.40906834602355957, 0.1874333620071411, 0.0002892683551181108, 0.0005657724104821682], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.19611532986164093, 0.08813482522964478, 8.375925244763494e-05, 0.0004123827093280852], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.10324670374393463, 0.039356086403131485, 0.0002307310060132295, 0.00038263219175860286], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.23945066332817078, 0.06084974482655525, 0.0004992257454432547, 0.002444553654640913], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 18/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.11656057834625244, 0.047434668987989426, 4.0411498048342764e-05, 0.0005018693627789617], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 18/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.1907261461019516, 0.07488420605659485, 0.000176692265085876, 0.000847250921651721], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 18/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.21436099708080292, 0.06936687976121902, 0.0003837578697130084, 0.0015069232322275639], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.32905399799346924, 0.1224328801035881, 0.00016173745098058134, 0.0019429682288318872], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 18/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.12960977852344513, 0.04847558215260506, 0.0001533994945930317, 0.0006630660500377417], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 18/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.2791704535484314, 0.13937285542488098, 4.2486352214154977e-08, 1.0576080967439339e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.41747212409973145, 0.12013034522533417, 0.0006267389398999512, 0.00380354723893106], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 18 train mean [0.3590412437915802, 0.10494639724493027, 0.000552911136765033, 0.003175783436745405], validation mean [35.25764846801758, 0.10862968862056732, 0.10092013329267502, 0.7750893235206604]
+Epoch 19/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.29357877373695374, 0.1354798674583435, 0.00012215704191476107, 0.00044331938261166215], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 19/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.11074256896972656, 0.033828675746917725, 0.00023955771757755429, 0.0008375727338716388], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 19/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.16782663762569427, 0.02658887207508087, 0.0008170281653292477, 0.0020491941832005978], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [1.3479681015014648, 0.5363577008247375, 0.0017658955184742808, 0.005115422885864973], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 19/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.12743131816387177, 0.04801823943853378, 6.0930735344300047e-05, 0.0007239403203129768], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 19/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.398573637008667, 0.15965072810649872, 0.00024899025447666645, 0.0017328138928860426], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.13933004438877106, 0.06104256957769394, 4.913628799840808e-05, 0.0003819862613454461], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.19718128442764282, 0.05636904016137123, 0.00013065393432043493, 0.001980426022782922], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 19/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.24905893206596375, 0.03991222009062767, 0.00040581190842203796, 0.0038250507786870003], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 19/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.1478135734796524, 0.03881453350186348, 0.00037089522811584175, 0.001383717404678464], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.37913307547569275, 0.029863741248846054, 0.001098997425287962, 0.006886142306029797], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.08070480823516846, 0.03493959456682205, 3.2460670809086878e-06, 0.00026739444001577795], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.14710652828216553, 0.06453277170658112, 2.1234551240922883e-05, 0.00042979008867405355], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 19/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.16321898996829987, 0.03403479978442192, 0.0003164163208566606, 0.002062318380922079], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.22943460941314697, 0.09759712219238281, 0.00014602849842049181, 0.0007099806680344045], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.2946489751338959, 0.0419304221868515, 0.0006235169130377471, 0.004646186716854572], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.18774543702602386, 0.05262536182999611, 0.00026543220155872405, 0.001796935684978962], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 19 train mean [0.32552117109298706, 0.09527359902858734, 0.0005365522229112685, 0.0028377969283610582], validation mean [35.950706481933594, 0.0925745815038681, 0.10498295724391937, 0.7891558408737183]
+Epoch 20/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.274323046207428, 0.11221682280302048, 0.0002883809502236545, 0.0009588536340743303], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 20/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.1919384002685547, 0.07410383224487305, 9.766838047653437e-05, 0.0009955998975783587], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 20/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.4538711607456207, 0.18554118275642395, 0.0004915702738799155, 0.0015781500842422247], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 20/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.26612016558647156, 0.11373661458492279, 0.0002672088157851249, 0.000698964751791209], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 20/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.08394119888544083, 0.032818201929330826, 8.309155964525416e-05, 0.000374528462998569], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 20/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.05332845821976662, 0.023704668506979942, 4.092236122232862e-05, 0.00010705564636737108], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 20/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.23731838166713715, 0.05506415292620659, 0.0005688725505024195, 0.002610879484564066], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 20/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.11528743803501129, 0.039886850863695145, 0.0002316656755283475, 0.0006561776390299201], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 20/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.1664498746395111, 0.0396726131439209, 0.00029662621091119945, 0.0018809899920597672], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 20/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.1395590603351593, 0.04392847791314125, 0.0004280384455341846, 0.0008645143825560808], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 20/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.22715669870376587, 0.07696104794740677, 0.00018956884741783142, 0.0016412960831075907], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 20/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.13053549826145172, 0.06147703528404236, 5.8001416618935764e-05, 0.00013153457257431], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 20/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.23358756303787231, 0.06642602384090424, 0.0003470991214271635, 0.0021712887100875378], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 20/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.232358917593956, 0.04796252027153969, 0.0007741999579593539, 0.0026366468518972397], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 20/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.4738351106643677, 0.04536699503660202, 0.0029273219406604767, 0.006650206167250872], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 20/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.19478924572467804, 0.08312390744686127, 2.576596671133302e-05, 0.0006877698469907045], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 20/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.10728808492422104, 0.03655332326889038, 0.00022621630341745913, 0.0006283196271397173], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 20 train mean [0.30817195773124695, 0.08294535428285599, 0.0005771549185737967, 0.002979869255796075], validation mean [35.34636688232422, 0.11233536899089813, 0.10177230834960938, 0.7762702703475952]
+Epoch 21/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.207416370511055, 0.03884311020374298, 0.0005049614701420069, 0.0027382923290133476], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 21/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.12475687265396118, 0.05352218821644783, 1.3981983101984952e-05, 0.0004288305062800646], interval seconds 34.8, peak GPU GiB 13.08
+Epoch 21/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.4002111852169037, 0.08277703821659088, 0.0021010227501392365, 0.0037654051557183266], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.20443938672542572, 0.06074931100010872, 0.00031717593083158135, 0.0017563432920724154], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.09393545985221863, 0.036716654896736145, 6.216159817995504e-05, 0.0004503919917624444], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 21/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.21198929846286774, 0.08050927519798279, 0.0004708606284111738, 0.0008034079219214618], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 21/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.22648487985134125, 0.10830026865005493, 6.240893708309159e-05, 0.00018469966016709805], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.3619374930858612, 0.1567174643278122, 0.0003642569645307958, 0.0008483073324896395], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.1804804503917694, 0.03711048886179924, 0.0006720470264554024, 0.001984439790248871], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.5994618535041809, 0.025590261444449425, 0.0027205501683056355, 0.010986482724547386], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.2821491062641144, 0.03490756079554558, 0.00047158118104562163, 0.004836768377572298], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 21/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.12109416723251343, 0.019477887079119682, 0.0007171270553953946, 0.0013363327598199248], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.2513311207294464, 0.08166727423667908, 0.00023332965793088078, 0.001966584473848343], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 21/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.17048156261444092, 0.06829598546028137, 0.00021661407663486898, 0.000630625756457448], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.2584773302078247, 0.03681417182087898, 0.000987317063845694, 0.003633907763287425], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 21/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.19306817650794983, 0.06720312684774399, 0.00018810507026501, 0.0012784430291503668], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.11360485851764679, 0.038642678409814835, 0.00011548561451490968, 0.0007925017853267491], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 21 train mean [0.29365506768226624, 0.08148544281721115, 0.000502488692291081, 0.002764608711004257], validation mean [36.07085418701172, 0.07632508128881454, 0.10492021590471268, 0.7930347919464111]
+Epoch 22/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.17031486332416534, 0.0457734577357769, 0.00026296047144569457, 0.0017062382539734244], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 22/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.1882585734128952, 0.0754525288939476, 6.914097320986912e-05, 0.0008646968053653836], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 22/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.3404325842857361, 0.06248015537858009, 0.000600753934122622, 0.004786052741110325], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.672603964805603, 0.07127940654754639, 0.0011448091827332973, 0.012106318958103657], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 22/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.07859044522047043, 0.02704646997153759, 9.786098235053942e-05, 0.0005145766772329807], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 22/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.3306061625480652, 0.11688229441642761, 0.00043228399590589106, 0.001988754840567708], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.13690049946308136, 0.051985789090394974, 5.421584319265094e-06, 0.0008178014541044831], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.47433942556381226, 0.024894945323467255, 0.0033427842427045107, 0.007270954083651304], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.1242428719997406, 0.0570533312857151, 9.089722880162299e-05, 0.0001625080476514995], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.5374807119369507, 0.25218692421913147, 0.00021858546824660152, 0.0006090867100283504], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 22/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [1.1352968215942383, 0.3188161253929138, 0.0021631894633173943, 0.010278426110744476], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.21909713745117188, 0.0850335881114006, 0.0003094941203016788, 0.0009162551141344011], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 22/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [1.061570405960083, 0.09138819575309753, 0.006465306505560875, 0.015504544600844383], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 22/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.16577935218811035, 0.04070424288511276, 0.0002039642567979172, 0.0019053072901442647], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 22/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.19632746279239655, 0.08118533343076706, 0.0001956038613570854, 0.0006533160340040922], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 22/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.044894635677337646, 0.020395904779434204, 1.8507835193304345e-05, 8.406286360695958e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.13218750059604645, 0.04336337000131607, 0.00029602812719531357, 0.0008404909167438745], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 22 train mean [0.25760674476623535, 0.06951288133859634, 0.00047111036838032305, 0.0024934173561632633], validation mean [35.84066390991211, 0.08078789710998535, 0.1055549755692482, 0.7864220142364502]
+Epoch 23/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.09199313074350357, 0.030926037579774857, 0.00014423514949157834, 0.0006092911935411394], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 23/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.2949232757091522, 0.034038037061691284, 0.0008788438281044364, 0.0047923363745212555], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 23/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.12788790464401245, 0.03552885353565216, 0.00030614942079409957, 0.0011146054603159428], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 23/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.14513012766838074, 0.03093622624874115, 0.0003072335384786129, 0.0017742085037752986], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 23/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.0908537432551384, 0.027709128335118294, 0.00031007840880192816, 0.0005758088082075119], interval seconds 35.6, peak GPU GiB 13.08
+Epoch 23/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.06206130236387253, 0.027231846004724503, 2.4163111447705887e-05, 0.00016577720816712826], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 23/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.3452526330947876, 0.1684475541114807, 2.8614807888516225e-05, 0.00018032317166216671], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 23/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.1479438841342926, 0.03132323920726776, 0.00020122826390434057, 0.001931206788867712], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 23/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.2432246208190918, 0.06247217208147049, 0.0004410646215546876, 0.0025159420911222696], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 23/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.1338975727558136, 0.054960139095783234, 0.00013371447857934982, 0.0004657179524656385], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 23/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.06460428237915039, 0.02355652116239071, 1.9501800124999136e-05, 0.00041777908336371183], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 23/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.08544847369194031, 0.024233302101492882, 0.00017475418280810118, 0.0007497925544157624], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 23/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.07947783172130585, 0.023542700335383415, 8.706252265255898e-05, 0.0007227481110021472], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 23/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.11477005481719971, 0.04443933814764023, 5.900794349145144e-05, 0.0005882765399292111], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 23/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.15963204205036163, 0.046785566955804825, 9.642279474064708e-05, 0.0015550999669358134], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 23/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.0719645768404007, 0.027811693027615547, 2.947206849057693e-05, 0.00037905777571722865], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 23/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.11327964812517166, 0.05099044367671013, 5.154308382770978e-05, 0.00023092592891771346], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 23 train mean [0.24407577514648438, 0.06416720896959305, 0.0004564027476590127, 0.002437129383906722], validation mean [36.1679801940918, 0.06643364578485489, 0.10302166640758514, 0.7978563904762268]
+Epoch 24/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.2984532415866852, 0.1295361965894699, 0.0003556916781235486, 0.0006288298754952848], interval seconds 0.9, peak GPU GiB 13.08
+Epoch 24/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.12810854613780975, 0.04386347904801369, 0.00030343219987116754, 0.0007061075884848833], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 24/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.040589481592178345, 0.019998161122202873, 0.0, 1.4828997336735483e-05], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 24/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.43474745750427246, 0.019404584541916847, 0.0014733814168721437, 0.008425076492130756], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.12737640738487244, 0.032644420862197876, 0.00021218504116404802, 0.0013400041498243809], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 24/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.16220979392528534, 0.06228724122047424, 0.00010329219367122278, 0.0008375906618312001], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.14404132962226868, 0.03291917219758034, 4.210972474538721e-05, 0.0019129646243527532], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 24/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.25716716051101685, 0.03193596005439758, 0.0004130729357711971, 0.0044193086214363575], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 24/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.16495394706726074, 0.02396342158317566, 0.0005100529524497688, 0.0024156246799975634], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.2505393326282501, 0.10987643897533417, 0.00016640678222756833, 0.0006032545352354646], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.06201523169875145, 0.019439388066530228, 5.8263467508368194e-05, 0.0005201479652896523], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.11445404589176178, 0.017877085134387016, 0.00037495011929422617, 0.0015925468178465962], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 24/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.4457361698150635, 0.030883505940437317, 0.0016290496569126844, 0.007970179431140423], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 24/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.23463068902492523, 0.027240730822086334, 0.00048347123083658516, 0.004020259715616703], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.4706884026527405, 0.21480830013751984, 0.0002563958987593651, 0.0007703989977017045], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 24/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.3050682246685028, 0.10816526412963867, 0.00018160554463975132, 0.0020368366967886686], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 24/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.16043750941753387, 0.04761761054396629, 0.0002780912327580154, 0.0013519659405574203], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 24 train mean [0.22889143228530884, 0.06263813376426697, 0.0004069688729941845, 0.002183410804718733], validation mean [36.221046447753906, 0.06128460541367531, 0.10344460606575012, 0.7990171909332275]
+Epoch 25/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.06263232231140137, 0.023233018815517426, 6.837514774815645e-06, 0.00039731970173306763], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 25/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.12787355482578278, 0.03087550960481167, 0.0003918589500244707, 0.001261204364709556], interval seconds 34.8, peak GPU GiB 13.08
+Epoch 25/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.08555234223604202, 0.01884179376065731, 0.0002721310593187809, 0.0009245878318324685], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.08814451098442078, 0.02837434969842434, 1.196807630776675e-07, 0.0007847757078707218], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.07058445364236832, 0.031215710565447807, 7.0026952016633e-05, 0.00013379882148001343], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.14955872297286987, 0.027234720066189766, 0.0007372876862064004, 0.00163994450122118], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 25/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [2.1232118606567383, 1.0586743354797363, 4.108467328478582e-05, 0.00010549479338806123], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.08257585763931274, 0.03504445403814316, 4.343253749539144e-05, 0.0002687412197701633], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.1368226259946823, 0.023032354190945625, 0.0003957868320867419, 0.0018731610616669059], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 25/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.038074176758527756, 0.019037088379263878, 0.0, 0.0], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.06454019248485565, 0.023859484121203423, 0.00016605309792794287, 0.00025447746156714857], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 25/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.06189728155732155, 0.02923869527876377, 3.277490031905472e-05, 5.2722363761859015e-05], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 25/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.11237291991710663, 0.019674375653266907, 0.0003122487396467477, 0.0015133554115891457], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 25/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.07097768783569336, 0.035119540989398956, 0.0, 1.8465183529770002e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.19723932445049286, 0.07283458858728409, 0.0001697186380624771, 0.0011195349507033825], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 25/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.29726332426071167, 0.10070652514696121, 0.00048566795885562897, 0.0019105885876342654], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.12857940793037415, 0.04840131476521492, 0.00012705994595307857, 0.0006673595635220408], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 25 train mean [0.21875204145908356, 0.055709660053253174, 0.00041511503513902426, 0.0022682033013552427], validation mean [36.28721618652344, 0.06467710435390472, 0.10592370480298996, 0.7980226278305054]
+Epoch 26/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.7225559949874878, 0.03300382196903229, 0.001311435829848051, 0.015102272853255272], interval seconds 1.2, peak GPU GiB 13.08
+Epoch 26/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.17246733605861664, 0.035429053008556366, 0.0004090276488568634, 0.0021312031894922256], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 26/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.5597431063652039, 0.2603486180305481, 0.00026167536270804703, 0.0007144721457734704], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.0936363935470581, 0.019285010173916817, 0.0003909909864887595, 0.000985668390057981], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.1359776109457016, 0.05754777416586876, 0.00017852976452559233, 0.00034352188231423497], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 26/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.8030394315719604, 0.020320381969213486, 0.005974100902676582, 0.013085865415632725], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.0539129376411438, 0.021794406697154045, 7.417130836984143e-05, 0.0001839318429119885], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 26/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.08608243614435196, 0.04218755289912224, 1.8769875168800354e-05, 2.3913396944408305e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.2800739109516144, 0.02986721694469452, 0.0006703174440190196, 0.004838169552385807], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.1036507859826088, 0.03387861326336861, 8.125254680635408e-06, 0.0008892137557268143], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 26/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.09727579355239868, 0.015652941539883614, 0.00026459083892405033, 0.0013846567599102855], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.20756666362285614, 0.04436396807432175, 0.0007233572541736066, 0.00224761082790792], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 26/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.1940949261188507, 0.016841314733028412, 0.0003311251930426806, 0.0036791821476072073], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 26/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.12005384266376495, 0.05542001873254776, 6.079948434489779e-05, 0.0001695455430308357], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 26/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.1139923706650734, 0.024833964183926582, 0.00035411122371442616, 0.0012539997696876526], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 26/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.20991113781929016, 0.03286345675587654, 0.0007095035398378968, 0.002895102370530367], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 26/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.6739920973777771, 0.016931423917412758, 0.0012588510289788246, 0.014744380488991737], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 26 train mean [0.209694042801857, 0.05605949088931084, 0.0003931180981453508, 0.0020462600514292717], validation mean [36.18135452270508, 0.062195178121328354, 0.10658792406320572, 0.7948365807533264]
+Epoch 27/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.3629589080810547, 0.11919207125902176, 0.0007660527480766177, 0.002348316600546241], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 27/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.260608971118927, 0.04491735249757767, 0.0004173328634351492, 0.0038520237430930138], interval seconds 35.0, peak GPU GiB 13.08
+Epoch 27/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.07170283794403076, 0.012972471304237843, 0.00015502014139201492, 0.0009889272041618824], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 27/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.10311301052570343, 0.027586467564105988, 0.00020374123414512724, 0.00099476077593863], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 27/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.14945979416370392, 0.030211851000785828, 0.0004901968641206622, 0.00173570541664958], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 27/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.1430942416191101, 0.020328348502516747, 0.00036303832894191146, 0.0021979003213346004], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 27/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.03524395450949669, 0.016179092228412628, 0.0, 7.214424840640277e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 27/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.12110593914985657, 0.029869219288229942, 0.0001833899150369689, 0.0013507974799722433], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 27/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.04404810816049576, 0.014729042537510395, 0.00012775472714565694, 0.00023699589655734599], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 27/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.046403445303440094, 0.01882178708910942, 9.073993112451717e-08, 0.00021890611969865859], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 27/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.49034008383750916, 0.2368159294128418, 0.00011733021528925747, 0.0003003751626238227], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 27/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.33257389068603516, 0.14243203401565552, 0.000246685987804085, 0.0009460599976591766], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 27/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.21301281452178955, 0.019455455243587494, 0.0007441800553351641, 0.003608367405831814], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 27/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.13203845918178558, 0.030088258907198906, 0.0005066050216555595, 0.0012899435823783278], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 27/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.26843196153640747, 0.028522003442049026, 0.0018646332900971174, 0.003420065389946103], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 27/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.06711965054273605, 0.020500734448432922, 0.0001400928886141628, 0.0005128616467118263], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 27/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.3065800666809082, 0.1491197794675827, 3.963735798606649e-05, 0.00016887525271158665], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 27 train mean [0.20052661001682281, 0.05123934522271156, 0.00041093904292210937, 0.002040257677435875], validation mean [36.43769454956055, 0.05558250471949577, 0.10571038722991943, 0.8024526238441467]
+Epoch 28/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.11308218538761139, 0.04949961602687836, 2.1403777282102965e-05, 0.00033066998003050685], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 28/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.0972595363855362, 0.03117026947438717, 0.00019247978343628347, 0.0006804949371144176], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 28/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.06265512853860855, 0.027143970131874084, 1.3247592505649664e-05, 0.00019593210890889168], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 28/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.08723689615726471, 0.042883165180683136, 1.5070287190610543e-05, 2.1693873350159265e-05], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 28/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.6014336347579956, 0.025722261518239975, 0.000565326539799571, 0.013184402137994766], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 28/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.23402205109596252, 0.06282830983400345, 0.0004613946075551212, 0.0022477409802377224], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 28/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.18025735020637512, 0.03872749209403992, 0.0008480847463943064, 0.001721974229440093], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 28/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.08650493621826172, 0.018004100769758224, 0.0002800439251586795, 0.0009823745349422097], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 28/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.04297076538205147, 0.012758584693074226, 8.262001938419417e-05, 0.0003537199227139354], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 28/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.3296352028846741, 0.053165122866630554, 0.0005089706974104047, 0.005073653068393469], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 28/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.047421522438526154, 0.020915335044264793, 4.898567567579448e-05, 9.078561561182141e-05], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 28/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.04629255831241608, 0.017631549388170242, 5.246813816484064e-05, 0.0002232683327747509], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 28/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.08446657657623291, 0.04109225794672966, 7.849444045859855e-07, 5.626654456136748e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 28/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.12328776717185974, 0.01815510168671608, 0.0006554865394718945, 0.0015189525438472629], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 28/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.1225312203168869, 0.03008522465825081, 0.00023994070943444967, 0.0013190784957259893], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 28/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.15740585327148438, 0.03598867729306221, 0.00013213860802352428, 0.002003573579713702], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 28/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.04407210648059845, 0.019362278282642365, 2.0803028746740893e-05, 0.00011288575478829443], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 28 train mean [0.1951131671667099, 0.04693125560879707, 0.00039680933696217835, 0.002134457929059863], validation mean [36.48688507080078, 0.053076568990945816, 0.10660365968942642, 0.8029146194458008]
+Epoch 29/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.11586332321166992, 0.01818213425576687, 0.0006290455348789692, 0.0013584308326244354], interval seconds 1.0, peak GPU GiB 13.08
+Epoch 29/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.11445128172636032, 0.029545560479164124, 0.00038421840872615576, 0.000999785610474646], interval seconds 34.8, peak GPU GiB 13.08
+Epoch 29/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.08577696979045868, 0.016113610938191414, 0.00027102604508399963, 0.0010677175596356392], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 29/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.32773536443710327, 0.01577010564506054, 0.0011680822353810072, 0.0062367962673306465], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 29/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.04325716197490692, 0.016591010615229607, 2.2173360775923356e-05, 0.0002297051396453753], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 29/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.12293843179941177, 0.028292175382375717, 0.0003380436100997031, 0.0013208084274083376], interval seconds 35.2, peak GPU GiB 13.08
+Epoch 29/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.08350034058094025, 0.03476301580667496, 9.986072836909443e-05, 0.0002494970103725791], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 29/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.1002650111913681, 0.03616071492433548, 6.083783955546096e-05, 0.0006377515965141356], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 29/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.2898808717727661, 0.025103962048888206, 0.00041475362377241254, 0.00557707017287612], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 29/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.13945890963077545, 0.01604512333869934, 0.00046001485316082835, 0.002224201802164316], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 29/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.05275385081768036, 0.023716019466519356, 3.288426159997471e-05, 0.00010016104351961985], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 29/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.2776549458503723, 0.12274215370416641, 0.00023022288223728538, 0.0005740437773056328], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 29/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.08453024178743362, 0.02509988471865654, 6.131154077593237e-05, 0.000796950189396739], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 29/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.1714785248041153, 0.02376905269920826, 0.0005209018127061427, 0.002577608684077859], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 29/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.34186381101608276, 0.1352076381444931, 0.0003711500612553209, 0.001415063627064228], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 29/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.12110919505357742, 0.05715402215719223, 2.390973713772837e-05, 0.00014611909864470363], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 29/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.19754086434841156, 0.029375549405813217, 0.0006285842973738909, 0.0028411599341779947], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 29 train mean [0.1880064457654953, 0.04712213575839996, 0.0003676306805573404, 0.00197642226703465], validation mean [36.45280456542969, 0.051654182374477386, 0.10634075105190277, 0.8023960590362549]
+Epoch 30/30, batch 1/1618, loss/prediction/SVReg/clip-SVReg [0.0463036447763443, 0.02172658033668995, 6.990674592088908e-06, 6.427139305742458e-05], interval seconds 1.1, peak GPU GiB 13.08
+Epoch 30/30, batch 100/1618, loss/prediction/SVReg/clip-SVReg [0.12638521194458008, 0.03520374000072479, 0.00015617137250956148, 0.0012432720977813005], interval seconds 34.9, peak GPU GiB 13.08
+Epoch 30/30, batch 200/1618, loss/prediction/SVReg/clip-SVReg [0.10392896831035614, 0.024468950927257538, 0.0006033175159245729, 0.0007714593084529042], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 300/1618, loss/prediction/SVReg/clip-SVReg [0.10845193266868591, 0.054115526378154755, 0.0, 5.521916591533227e-06], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 30/30, batch 400/1618, loss/prediction/SVReg/clip-SVReg [0.10606896132230759, 0.03402892127633095, 8.169202192220837e-05, 0.000868585892021656], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 500/1618, loss/prediction/SVReg/clip-SVReg [0.27122586965560913, 0.1236245185136795, 0.00021038181148469448, 0.00038903902168385684], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 30/30, batch 600/1618, loss/prediction/SVReg/clip-SVReg [0.0506555400788784, 0.016970772296190262, 3.2527783332625404e-05, 0.00038532211328856647], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 700/1618, loss/prediction/SVReg/clip-SVReg [0.07425221055746078, 0.014768124558031559, 0.00012307363795116544, 0.000994825386442244], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 30/30, batch 800/1618, loss/prediction/SVReg/clip-SVReg [0.6413952112197876, 0.028054628521203995, 0.0017605430912226439, 0.012871604412794113], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 900/1618, loss/prediction/SVReg/clip-SVReg [0.05796642601490021, 0.02535446546971798, 1.700114444247447e-05, 0.00016443623462691903], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 30/30, batch 1000/1618, loss/prediction/SVReg/clip-SVReg [0.14823290705680847, 0.04040819779038429, 0.0003589229891076684, 0.0013264899607747793], interval seconds 35.5, peak GPU GiB 13.08
+Epoch 30/30, batch 1100/1618, loss/prediction/SVReg/clip-SVReg [0.5782457590103149, 0.020351005718111992, 0.0017484761774539948, 0.011690117418766022], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 1200/1618, loss/prediction/SVReg/clip-SVReg [0.19126352667808533, 0.08310931921005249, 5.602797318715602e-05, 0.0005700940382666886], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 1300/1618, loss/prediction/SVReg/clip-SVReg [0.09249072521924973, 0.027076609432697296, 0.00018225765961688012, 0.0007761799497529864], interval seconds 35.1, peak GPU GiB 13.08
+Epoch 30/30, batch 1400/1618, loss/prediction/SVReg/clip-SVReg [0.5010778903961182, 0.04972062632441521, 0.0006578987231478095, 0.00938301719725132], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30/30, batch 1500/1618, loss/prediction/SVReg/clip-SVReg [0.723069429397583, 0.013080812059342861, 0.002097291871905327, 0.015325403772294521], interval seconds 35.4, peak GPU GiB 13.08
+Epoch 30/30, batch 1600/1618, loss/prediction/SVReg/clip-SVReg [0.042965635657310486, 0.020408298820257187, 0.0, 5.372599116526544e-05], interval seconds 35.3, peak GPU GiB 13.08
+Epoch 30 train mean [0.19976162910461426, 0.04748101904988289, 0.00043894999544136226, 0.002181042218580842], validation mean [36.43582534790039, 0.05168673023581505, 0.10607027262449265, 0.8022414445877075]
+SVReg complete. Backbones and restart checkpoint in /home/bars/DL-JEPA/runs/ishan-svreg-clip40-wide256-seed42.

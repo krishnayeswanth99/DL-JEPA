@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/bn2426/fall26/sigreg_v6/eval/sigreg_v6.npz  4    0.2755    0.3276  0.3016     10  0.4199  0.4822  0.4511  20
+
+receipt sigreg_v6.npz  file 22ba26361014  score.py da90da7af110  F 4  d 128  linear 0.3016  kNN 0.4511

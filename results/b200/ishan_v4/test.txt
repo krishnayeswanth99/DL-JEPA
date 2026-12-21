@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/home/bars/DL-JEPA-ishan/runs/ishan_v4/eval/ishan_v4.npz  4    0.0218    0.2605  0.1411   0.01  0.0048  0.2893  0.1470  10
+
+receipt ishan_v4.npz  file 585a44639097  score.py da90da7af110  F 4  d 128  linear 0.1411  kNN 0.1470

@@ -15,6 +15,10 @@ git diff baseline -- . ':!docs'
 | File | What it covers |
 |---|---|
 | [dataset.md](dataset.md) | How `active_matter` is generated (physics, equations, parameters, initial conditions), what is stored, and how the baseline loader turns it into training samples |
+| [arm-noanti-results.md](arm-noanti-results.md) | The noanti baseline arm: full run results, collapse-signature diagnosis, probe scores, compute accounting |
+| [sacreg-screen-progress.md](sacreg-screen-progress.md) | Our criterion's screening campaign: SACReg grid, the 15-epoch dip-peak-decline curve, two 30-epoch screening rounds (beta sweep, covariance and warmup ablations), selected configuration, official scorer readings, compute ledger |
+| [b200-final-results.md](b200-final-results.md) | Final results of seven lane models trained on our private B200 server (SIGReg flip-invariance, Pooled Slow SVReg v3 widened and flip-invariance variants, SVReg clip and widened variants, the Barlow Twins editions; test linear 0.1255 is the lowest so far), official scorer receipts, GPU, time and memory accounting |
+| [a100-v6-baselines.md](a100-v6-baselines.md) | Brief section 4 fairness: the three baselines (VICReg, no-anti-collapse, SIGReg) retrained on NYU HPC A100s with the final model's v6 encoder, identical to the originals except for the encoder; test linear 0.0681 (final model) vs 0.2412 / 0.3016 / 0.4220 (baselines), same-encoder proof, receipts, GPU, time and memory accounting |
 
 ## Conventions
 

@@ -5,7 +5,7 @@
 # reference exactly, so the single difference vs. the VICReg arm is lambda=0:
 #   loss = sim_coeff * MSE(pred, target)
 # bcs_coeff/num_slices kept because the fall26 file carries them; they are inert
-# without model.loss: gaussian_matching (only read on that path).
+# without model.loss: gaussian_matching (only read on that path, train.py).
 defaults:
   - dataset: active_matter
   - model: conv_small

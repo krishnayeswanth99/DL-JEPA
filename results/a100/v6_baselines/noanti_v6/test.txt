@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/bn2426/fall26/exp/noanti_v6/eval/noanti_v6.npz  4    0.2396    0.2428  0.2412      1  0.3238  0.2337  0.2787  20
+
+receipt noanti_v6.npz  file b01c463eb113  score.py da90da7af110  F 4  d 128  linear 0.2412  kNN 0.2787

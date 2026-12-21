@@ -38,7 +38,8 @@ class JepaTrainer(Trainer):
             distant_embed = encoder(distant)
             loss_dict = loss_fn(pred, tgt_embed, ctx_embed, distant_embed)
         elif getattr(loss_fn, "uses_ctx", False):
-            # Pooled Slow SVReg also needs the context embedding (slowness term + variance floors).
+            # Losses that need the context embedding too (e.g. Pooled Slow SVReg, SACReg slowness)
+            # declare it via uses_ctx; everything else keeps the original call.
             loss_dict = loss_fn(pred, tgt_embed, ctx_embed)
         elif len(pred.shape) < 5:
             loss_dict = loss_fn(pred.unsqueeze(2), tgt_embed.unsqueeze(2))
@@ -85,6 +86,11 @@ if __name__ == "__main__":
     # benchmark mode, so bitwise determinism is not enforced — runs with the
     # same seed are statistically equivalent, not bit-identical).
     print(f"seed: {seed} (random/numpy/torch, dataloader workers derive from torch.initial_seed())")
+
+    # Reproducibility record: log the seed (fixed 42 above; cudnn runs in
+    # benchmark mode, so bitwise determinism is not enforced — runs with the
+    # same seed are statistically equivalent, not bit-identical).
+    print(f"seed: 42 (random/numpy/torch, dataloader workers derive from torch.initial_seed())")
 
     print(OmegaConf.to_yaml(cfg, resolve=True))
 
