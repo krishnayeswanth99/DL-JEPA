@@ -1,0 +1,4 @@
+val lin: v3 0.1479 v4 0.1359 diff -0.0120 95% CI [-0.0411, +0.0146] P(v4 better) 0.79; v4 better on 13 of 24 trajectories
+val knn: v3 0.1985 v4 0.1731 diff -0.0255 95% CI [-0.0565, +0.0013] P(v4 better) 0.97; v4 better on 16 of 24 trajectories
+test lin: v3 0.1528 v4 0.1564 diff +0.0036 95% CI [-0.0196, +0.0272] P(v4 better) 0.40; v4 better on 13 of 26 trajectories
+test knn: v3 0.2347 v4 0.2182 diff -0.0165 95% CI [-0.0528, +0.0176] P(v4 better) 0.82; v4 better on 14 of 26 trajectories
