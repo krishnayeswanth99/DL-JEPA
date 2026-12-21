@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/kp3487/fall26/exp/exp_i_v6_flip05/eval/exp_i_v6_flip05.npz  4    0.0291    0.0741  0.0516   0.01  0.0249  0.0836  0.0543  10
+
+receipt exp_i_v6_flip05.npz  file 74e630cf22e7  score.py da90da7af110  F 4  d 128  linear 0.0516  kNN 0.0543

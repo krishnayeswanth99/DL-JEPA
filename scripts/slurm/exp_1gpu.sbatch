@@ -14,6 +14,7 @@
 #   sbatch --job-name=exp_a scripts/slurm/exp_1gpu.sbatch exp_a_slow64
 # Submit from the repo root. A requeued job resumes from <run>/checkpoints/.../last.pt,
 # and evaluation runs only after training reaches its last epoch.
+# Evaluate only (no training): EVAL_ONLY=1 sbatch --job-name=eval_a scripts/slurm/exp_1gpu.sbatch exp_a_slow64
 # Finds the env overlay, image and data itself; override with OVERLAY=..., SIF=..., THE_WELL_DATA_DIR=...,
 # and ENV_SETUP='source /ext3/...' if the overlay's Python is activated some other way.
 # Outputs: /scratch/$USER/fall26/exp/<name>/{train.log,checkpoints,eval/validation.txt,eval/test.txt}
@@ -80,6 +81,7 @@ mkdir -p "$SINGULARITY_CACHEDIR" "$SINGULARITY_TMPDIR" "$RUN_ROOT"
   export ISHAN_RUN_ROOT=$RUN_ROOT
   export WANDB_MODE=\${WANDB_MODE:-offline}
   cd $REPO
-  bash scripts/run_ishan.sh $NAME train
+  # EVAL_ONLY=1 skips training and evaluates the saved checkpoints (e.g. after a failed evaluate step).
+  if [ \"${EVAL_ONLY:-0}\" != 1 ]; then bash scripts/run_ishan.sh $NAME train; fi
   bash scripts/run_ishan.sh $NAME evaluate
 "
