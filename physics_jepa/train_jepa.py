@@ -29,7 +29,10 @@ class JepaTrainer(Trainer):
         pred, tgt_embed = pred.float(), tgt_embed.float()   # no-op when already fp32
 
         # Compute loss on projected embeddings
-        if len(pred.shape) < 5:
+        if getattr(loss_fn, "uses_ctx", False):
+            # Pooled Slow SVReg also needs the context embedding (slowness term + variance floors).
+            loss_dict = loss_fn(pred, tgt_embed, ctx_embed)
+        elif len(pred.shape) < 5:
             loss_dict = loss_fn(pred.unsqueeze(2), tgt_embed.unsqueeze(2))
         else:
             loss_dict = loss_fn(pred, tgt_embed)

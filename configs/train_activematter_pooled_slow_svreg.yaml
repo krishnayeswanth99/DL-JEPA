@@ -1,0 +1,62 @@
+defaults:
+  - dataset: active_matter
+  - model: conv_small
+  - ft: linear
+
+dataset:
+  num_frames: 4
+
+model:
+  objective: "jepa"
+  loss: "pooled_slow_svreg"   # selects physics_jepa/pooled_slow_svreg.py in train.py
+  dims: [16, 32, 64, 128, 128]
+  num_res_blocks: [3, 3, 3, 9, 3]
+
+train:
+  num_epochs: 30
+  batch_size: 8
+  target_global_batch_size: 256
+  report_every: 100
+  save_every: 2
+  include_labels: false
+  sim_coeff: 2
+  std_coeff: 40
+  cov_coeff: 2
+  bcs_coeff: 1
+  num_slices: 1024
+  predict_n_steps: false
+  lr_scheduler: "cosine"
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 1e-6
+  lr: 1e-3
+  weight_decay: 0.05
+  noise_std: 1.0
+  run_name: "pooled-slow-svreg-v2"
+  distributed: false
+  # Pooled Slow SVReg (sim_coeff above weights the prediction MSE, same as the baselines).
+  # std_coeff / cov_coeff / bcs_coeff / num_slices are unused with this loss.
+  pooled_slow_svreg:
+    lam_tok: 10.0        # token-level floor weight (sweep 3, 10, 30)
+    lam_glob: 10.0       # pooled floor weight (sweep 3, 10, 30)
+    beta: 0.5            # slowness weight (sweep 0.25, 0.5, 1); 0 = no slowness
+    gamma_tok: 1.0       # std floor on sample-centred tokens (spread between clips)
+    gamma_glob: 0.5      # pooled std floor (sweep 0.25, 0.5, 1)
+    num_dirs: 512        # random directions per step
+    num_slow: 16         # slow channels = last 16 of 128
+    queue_rows: 512      # pooled rows kept across one accumulation window (32 x 16)
+    min_glob_rows: 32    # pooled floor starts once this many rows are available
+
+ft:
+  task: "regression"
+  use_attentive_pooling: false
+  lr_scheduler: "cosine"
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 0
+  lr: 1e-3
+  weight_decay: 0.01
+  noise_std: 0.0
+  run_name: "activematter-jepa-FT"
+  distributed: false
+
+out_path: "/scratch/${oc.env:USER}/fall26/checkpoints"
+cache_path: "/scratch/${oc.env:USER}/fall26/dataset_cache"

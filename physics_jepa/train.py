@@ -14,6 +14,8 @@ from omegaconf import OmegaConf
 from collections import defaultdict
 import datetime
 import gc
+import re
+import time
 
 from .data import get_train_dataloader_from_cfg, get_val_dataloader_from_cfg, get_dataset_metadata
 from .model import get_model_and_loss_cnn, get_autoencoder
@@ -74,6 +76,8 @@ class Trainer:
         if self.rank == 0 and not self.cfg.dry_run:
             wandb.init(project="physics-jepa" if 'seed' not in self.cfg.out_path else "physics-jepa-seeds",
                 name=run_name,
+                id=re.sub(r"[^A-Za-z0-9_-]", "_", run_name),  # same id after a requeue...
+                resume="allow",                                # ...so it continues the same W&B run
                 config=OmegaConf.to_container(self.cfg))
 
         self.training_loop(model_components, loss_fn, optimizer, run_name)
@@ -119,13 +123,26 @@ class Trainer:
         if not self.is_iterable_dataset:
             distprint(f"starting to train w/ {len(self.train_loader)} batches per device", local_rank=self.rank)
 
-        date_str = datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
-        out_path = Path(self.cfg.out_path) / f"{run_name}_{date_str}"
+        # Fixed run dir (no timestamp) so a requeued job finds its own checkpoint.
+        out_path = Path(self.cfg.out_path) / run_name
+        ckpt_path = out_path / "last.pt"
+        start_epoch = 0
+        gpu_hours = 0.0  # compute accounting, carried across requeues in last.pt
+        if ckpt_path.exists():
+            ckpt = torch.load(ckpt_path, map_location=f"cuda:{self.rank}")
+            for component, state in zip(model_components, ckpt["model"]):
+                component.load_state_dict(state)
+            optimizer.load_state_dict(ckpt["optimizer"])
+            if lr_scheduler is not None and ckpt.get("lr_scheduler") is not None:
+                lr_scheduler.load_state_dict(ckpt["lr_scheduler"])
+            start_epoch = ckpt["epoch"] + 1
+            gpu_hours = ckpt.get("gpu_hours", 0.0)
+            distprint(f"resumed from {ckpt_path}, starting at epoch {start_epoch}", local_rank=self.rank)
 
         if self.rank == 0:
-            epochs = tqdm(range(self.train_cfg.num_epochs))
+            epochs = tqdm(range(start_epoch, self.train_cfg.num_epochs))
         else:
-            epochs = range(self.train_cfg.num_epochs)
+            epochs = range(start_epoch, self.train_cfg.num_epochs)
 
         for epoch in epochs:
             if self.train_cfg.get("not_from_embeddings", False): # compute embeddings at each epoch
@@ -136,6 +153,7 @@ class Trainer:
                     component.train()
 
             epoch_losses_dict = defaultdict(list)
+            epoch_t0 = time.time()
             if self.rank == 0:
                 start_time = datetime.datetime.now()
 
@@ -156,6 +174,8 @@ class Trainer:
                 if i % grad_accum_steps == 0:
                     optimizer.step()
                     optimizer.zero_grad(set_to_none=True)
+                    if hasattr(loss_fn, "reset_queue"):
+                        loss_fn.reset_queue()  # Pooled Slow SVReg: pooled queue holds one accumulation window
 
                     # Set learning rate from schedule
                     if lr_scheduler is not None:
@@ -219,6 +239,26 @@ class Trainer:
                 for i, component in enumerate(model_components):
                     torch.save(component.state_dict(), out_path / f"{component.__class__.__name__}_{epoch}.pth")
 
+            # Compute accounting: GPU-hours (train + val wall time x GPUs) and peak GPU memory.
+            gpu_hours += (time.time() - epoch_t0) / 3600.0 * self.world_size
+            if self.rank == 0:
+                peak_mem_gb = torch.cuda.max_memory_allocated() / 1e9
+                distprint(f"Epoch {epoch} gpu_hours {gpu_hours:.3f}, peak_mem_gb {peak_mem_gb:.2f}", local_rank=self.rank)
+                if not self.cfg.dry_run:
+                    wandb.log({'gpu/hours': gpu_hours, 'gpu/peak_mem_gb': peak_mem_gb, 'gpu/epoch': epoch})
+
+            # Restart checkpoint every epoch (spot instances can be preempted at any time).
+            if self.rank == 0:
+                out_path.mkdir(parents=True, exist_ok=True)
+                torch.save({
+                    "epoch": epoch,
+                    "model": [component.state_dict() for component in model_components],
+                    "optimizer": optimizer.state_dict(),
+                    "lr_scheduler": lr_scheduler.state_dict() if lr_scheduler is not None else None,
+                    "gpu_hours": gpu_hours,
+                }, out_path / "last.pt.tmp")
+                os.replace(out_path / "last.pt.tmp", ckpt_path)  # atomic: never leaves a half-written last.pt
+
         distprint(f"all checkpoints saved to {out_path}", local_rank=self.rank)
 
     def step(self, batch, model_components, loss_fn, device, log=False):
@@ -261,6 +301,8 @@ class Trainer:
 
         for component in model_components:
             component.eval()
+        if hasattr(loss_fn, "reset_queue"):
+            loss_fn.reset_queue()  # keep train and val rows apart in the Pooled Slow SVReg queue
 
         val_losses_dict = defaultdict(list)
         for i, batch in enumerate(self.val_loader):
@@ -277,6 +319,8 @@ class Trainer:
                     break
             del batch, pred
 
+        if hasattr(loss_fn, "reset_queue"):
+            loss_fn.reset_queue()
         torch.cuda.empty_cache()
         gc.collect()
 
@@ -362,6 +406,26 @@ class Trainer:
                               pool_cov_coeff=self.train_cfg.get('pool_cov_coeff', 0.0),
                               pool_cov_rescale=self.train_cfg.get('pool_cov_rescale', False),
                               pool_bcs_coeff=self.train_cfg.get('pool_bcs_coeff', 0.0))
+        elif 'loss' in self.cfg.model and self.cfg.model.loss == 'pooled_slow_svreg':
+            from .pooled_slow_svreg import PooledSlowSVRegLoss
+            sv = self.train_cfg.get("pooled_slow_svreg", {})
+            loss_fn = PooledSlowSVRegLoss(
+                sim_coeff=self.train_cfg.sim_coeff,
+                lam_tok=sv.get("lam_tok", 10.0),
+                lam_glob=sv.get("lam_glob", 10.0),
+                beta=sv.get("beta", 0.5),
+                gamma_tok=sv.get("gamma_tok", 1.0),
+                gamma_glob=sv.get("gamma_glob", 0.5),
+                num_dirs=sv.get("num_dirs", 512),
+                num_slow=sv.get("num_slow", 16),
+                queue_rows=sv.get("queue_rows", 512),
+                min_glob_rows=sv.get("min_glob_rows", 32),
+                lam_band_glob=sv.get("lam_band_glob", 0.0),   # v3 relative band (0 = v2)
+                lam_band_slow=sv.get("lam_band_slow", 0.0),
+                band_low=sv.get("band_low", 0.5),
+                band_high=sv.get("band_high", 2.0),
+            )
+            distprint(f"using Pooled Slow SVReg (v3) loss with {OmegaConf.to_container(sv) if sv else 'defaults'}", local_rank=self.rank)
 
         if self.world_size > 1:
             for component in model_components:
