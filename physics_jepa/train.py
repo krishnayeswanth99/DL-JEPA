@@ -205,6 +205,12 @@ class Trainer:
             if val_losses_dict is not None:
                 distprint(f"Epoch {epoch} val loss: {val_losses_dict['val/loss']}", local_rank=self.rank)
 
+            # Peak GPU memory since process start (cumulative, so the last epoch's line is the run peak).
+            if self.rank == 0 and torch.cuda.is_available():
+                for gi in range(torch.cuda.device_count()):
+                    distprint(f"cuda:{gi} peak allocated: {torch.cuda.max_memory_allocated(gi) / 2**20:.0f} MiB, "
+                              f"peak reserved: {torch.cuda.max_memory_reserved(gi) / 2**20:.0f} MiB", local_rank=self.rank)
+
             if self.rank == 0 and (epoch+1) % self.train_cfg.save_every == 0 and epoch > 0:
                 if not out_path.exists():
                     out_path.mkdir(parents=True)
@@ -351,7 +357,11 @@ class Trainer:
         if 'loss' in self.cfg.model and self.cfg.model.loss == 'gaussian_matching':
             from .model import vicreg_loss_bcs
             from functools import partial
-            loss_fn = partial(vicreg_loss_bcs, sim_coeff=self.train_cfg.sim_coeff, bcs_coeff=self.train_cfg.bcs_coeff, num_slices=self.train_cfg.num_slices)
+            loss_fn = partial(vicreg_loss_bcs, sim_coeff=self.train_cfg.sim_coeff, bcs_coeff=self.train_cfg.bcs_coeff, num_slices=self.train_cfg.num_slices,
+                              pool_std_coeff=self.train_cfg.get('pool_std_coeff', 0.0), pool_std_target=self.train_cfg.get('pool_std_target', 0.3),
+                              pool_cov_coeff=self.train_cfg.get('pool_cov_coeff', 0.0),
+                              pool_cov_rescale=self.train_cfg.get('pool_cov_rescale', False),
+                              pool_bcs_coeff=self.train_cfg.get('pool_bcs_coeff', 0.0))
 
         if self.world_size > 1:
             for component in model_components:

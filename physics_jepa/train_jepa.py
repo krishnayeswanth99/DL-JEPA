@@ -1,8 +1,11 @@
 import argparse
 from pathlib import Path
 from omegaconf import OmegaConf
+import torch
+import torch.nn.functional as F
 
 from .train import Trainer
+from .model import active_matter_d4
 from .utils.hydra import compose
 
 class JepaTrainer(Trainer):
@@ -11,15 +14,33 @@ class JepaTrainer(Trainer):
 
     def pred_fn(self, batch, model_components, loss_fn):
         encoder, predictor = model_components
-        ctx_embed = encoder(batch['context'])
-        tgt_embed = encoder(batch['target'])
-        pred = predictor(ctx_embed)
-        
+        # Optional bf16 autocast for the networks only; the loss below stays in fp32 (off by default).
+        with torch.autocast(batch['context'].device.type, dtype=torch.bfloat16,
+                            enabled=self.train_cfg.get('bf16', False)):
+            ctx_embed = encoder(batch['context'])
+            tgt_embed = encoder(batch['target'])
+            pred = predictor(ctx_embed)
+            # Flip invariance: the pooled embedding (what the probe sees) of a randomly flipped/rotated
+            # context should match the original's, since the symmetry leaves alpha and zeta unchanged.
+            flip_coeff = self.train_cfg.get('flip_inv_coeff', 0.0)
+            if flip_coeff > 0:
+                g = int(torch.randint(1, 8, ()))
+                flip_embed = encoder(active_matter_d4(batch['context'], g))
+        pred, tgt_embed = pred.float(), tgt_embed.float()   # no-op when already fp32
+
         # Compute loss on projected embeddings
         if len(pred.shape) < 5:
             loss_dict = loss_fn(pred.unsqueeze(2), tgt_embed.unsqueeze(2))
         else:
             loss_dict = loss_fn(pred, tgt_embed)
+
+        if flip_coeff > 0:
+            p = ctx_embed.float().flatten(2).mean(-1)            # (B, C)
+            p_flip = flip_embed.float().flatten(2).mean(-1)
+            # Relative to the batch spread, so shrinking the features cannot satisfy it (0 = invariant, ~2 = unrelated).
+            flip_loss = F.mse_loss(p_flip, p) / (p.var(0).mean().detach() + 1e-4)
+            loss_dict['flip_inv_loss'] = flip_loss
+            loss_dict['loss'] = loss_dict['loss'] + flip_coeff * flip_loss
 
         return pred, loss_dict
 
@@ -39,6 +60,20 @@ if __name__ == "__main__":
     # cfg.train.predictor_path = args.predictor_path
     
     cfg.model.objective = "jepa"
+
+    # Seed everything with cfg.seed, default 42 (model init, data shuffling, loss shuffling, dataloader workers).
+    import random
+    import numpy as np
+    import torch
+    seed = cfg.get("seed", 42)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)  # also seeds all CUDA devices
+
+    # Reproducibility record: log the seed (set above; cudnn runs in
+    # benchmark mode, so bitwise determinism is not enforced — runs with the
+    # same seed are statistically equivalent, not bit-identical).
+    print(f"seed: {seed} (random/numpy/torch, dataloader workers derive from torch.initial_seed())")
 
     print(OmegaConf.to_yaml(cfg, resolve=True))
 
