@@ -1,0 +1,18 @@
+# ishan_v6 encoder retrain of the SIGReg baseline arm. The baseline is the
+# provided-code run from 2026-12-04 (its resolved config is committed at
+# results/configs/active_matter-4frames-cnn-jepa-sigreg_2026-12-04_14-33-42.yaml):
+# sim 2 + bcs 1 on the gaussian_matching path (std/cov inert there), 30 epochs,
+# batch 8, seed 42, all values inherited from the base config below. Only the
+# three v6 encoder flags and the run name differ from that baseline.
+defaults:
+  - train_activematter_sigreg
+  - _self_
+
+model:
+  encoder:
+    nematic_order: true
+    multiscale_fusion: true
+    late_temporal_fusion: true
+
+train:
+  run_name: "sigreg_v6"
