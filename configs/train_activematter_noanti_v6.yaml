@@ -1,0 +1,15 @@
+# No-anti-collapse control arm retrained with the ishan_v6 encoder, one-time
+# for brief section 4 fairness: same three encoder flags as the final model,
+# prediction-term-only loss (std_coeff 0, cov_coeff 0) otherwise unchanged.
+defaults:
+  - train_activematter_noanti
+  - _self_
+
+model:
+  encoder:
+    nematic_order: true
+    multiscale_fusion: true
+    late_temporal_fusion: true
+
+train:
+  run_name: "noanti_v6"

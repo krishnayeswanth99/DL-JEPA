@@ -1,0 +1,17 @@
+# VICReg baseline arm (docs/VICREG_RESULTS.md, Slurm job 55824) retrained
+# with the ishan_v6 encoder, one-time for brief section 4 fairness: the
+# three flags change the encoder, so every arm must run with them before
+# the comparison counts. Loss, budget and protocol are unchanged:
+# sim 2 / std 40 / cov 2, 30 epochs, batch 8, effective global batch 256.
+defaults:
+  - train_activematter_fall26
+  - _self_
+
+model:
+  encoder:
+    nematic_order: true
+    multiscale_fusion: true
+    late_temporal_fusion: true
+
+train:
+  run_name: "vicreg_v6"
