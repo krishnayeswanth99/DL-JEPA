@@ -27,6 +27,8 @@ ConvEncoder_29.pth).
   floor with the v6 encoder (run ishan_v6, Slurm job 83496). This is the
   model compared with the baselines below. It is not the leaderboard entry,
   which was an earlier model on the original encoder (receipt 0f3755569d56).
+  All runs in this document came after the presentation deadline, as
+  discussed with the course TA.
 - **Final model**: the same model plus flip invariance (run
   exp_i_v6_flip05, test 0.0516 linear / 0.0543 kNN, receipt 74e630cf22e7).
   See the main README; it is not part of the comparisons below.

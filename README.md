@@ -22,7 +22,7 @@ Mean squared error on z-scored labels, averaged over α and ζ, from the officia
 - **Flip:** the last two rows differ only in the flip term. It lowers both test errors by about 24%.
 - **Per parameter:** the final model's test linear error is 0.029 for α and 0.074 for ζ.
 
-Our leaderboard entry was an earlier model on the provided encoder (test 0.1255 linear, 0.2002 kNN, receipt `0f3755569d56`). The models above were trained after that deadline.
+**Improved after the presentation deadline.** Our leaderboard entry and presentation used an earlier model on the provided encoder (test 0.1255 linear, 0.2002 kNN, receipt `0f3755569d56`). As discussed with the course TA, we kept improving the model after that deadline by changing the encoder and adding flip invariance. All models in the table above, including the baselines, were trained after it.
 
 ### Collapse diagnostics
 
