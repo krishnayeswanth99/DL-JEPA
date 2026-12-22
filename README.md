@@ -174,7 +174,7 @@ Our criterion costs more because each step also encodes a distant window and a f
 - **Seed:** 42 for Python, NumPy and PyTorch, recorded in the training log. cuDNN may pick different kernels during training, so reruns can differ slightly. Evaluation uses deterministic cuDNN.
 - **No pretrained weights and no other data.** Only the training split updates the encoder, and labels are used only by the probes.
 - **Learning-rate warmup:** the configs request 2 epochs, but the code skips it for this dataset. Every model trained with 0 warmup steps.
-- **SIGReg:** our baseline corrects two issues in the provided loss. It tests every spatial token instead of 8 flattened samples, and it draws new random directions at each step.
+- **SIGReg:** our baseline corrects two issues in the provided loss. It tests every spatial token instead of 8 flattened samples, and it draws new random directions at each step. Like the provided code, it omits the sample-size factor used in the official [LeJEPA code](https://github.com/rbalestr-lab/lejepa), so its weight of 1 is not directly comparable with LeJEPA's. We did not test a pooled or rescaled version with this encoder, so this result may understate SIGReg.
 - **Changes to the course codebase:** see [`docs/baseline.diff`](docs/baseline.diff), taken against commit `bb77f7b`.
 
 ## Limitations

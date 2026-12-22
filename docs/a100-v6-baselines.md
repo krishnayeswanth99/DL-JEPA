@@ -1,6 +1,6 @@
 # Baseline retrains with the final model's v6 encoder (A100)
 
-Purpose: brief section 4 fairness. The submitted model changes the encoder
+Purpose: brief section 4 fairness. The final model changes the encoder
 relative to the shared one (three additions: a 12th input channel carrying
 the orientation tensor's eigenvalue gap, computed on the clean windows
 before noise augmentation; a 1x1 conv fusing average-pooled fine-stage
@@ -23,42 +23,62 @@ ConvEncoder_29.pth).
 
 ## Models (named by content)
 
-- **Final model, submitted**: Pooled Slow SVReg v3 + Barlow Twins + spectral
-  floor with the v6 encoder (run ishan_v6, the entry; trained by that lane,
-  Slurm job 83496).
+- **Ours, without flip**: Pooled Slow SVReg v3 + Barlow Twins + spectral
+  floor with the v6 encoder (run ishan_v6, Slurm job 83496). This is the
+  model compared with the baselines below. It is not the leaderboard entry,
+  which was an earlier model on the original encoder (receipt 0f3755569d56).
+- **Final model**: the same model plus flip invariance (run
+  exp_i_v6_flip05, test 0.0516 linear / 0.0543 kNN, receipt 74e630cf22e7).
+  See the main README; it is not part of the comparisons below.
 - **VICReg baseline**: prediction MSE plus variance and covariance
   penalties (sim 2 / std 40 / cov 2), retrained with the v6 encoder.
 - **No-anti-collapse control**: prediction MSE only (sim 2 / std 0 / cov 0),
   retrained with the v6 encoder.
 - **SIGReg baseline**: prediction MSE plus the Epps-Pulley Gaussian test on
-  random projections (sim 2 / bcs 1, the provided-code arm; the variance and
-  covariance coefficients are unused on this loss path), retrained with the
-  v6 encoder.
+  random projections (sim 2 / bcs 1; the variance and covariance
+  coefficients are unused on this loss path), retrained with the v6 encoder.
+  See the implementation note below.
+
+### SIGReg implementation
+
+This arm adapts the provided loss; it does not run it unchanged. Compared
+with the official [LeJEPA](https://arxiv.org/abs/2511.08544)
+[code](https://github.com/rbalestr-lab/lejepa):
+
+| | LeJEPA | Provided code | This baseline |
+|---|---|---|---|
+| Random directions | new every step | same every step | new every step |
+| One sample is | one embedding vector per image | one flattened feature map per clip (8 per batch) | one spatial token |
+| Statistic multiplied by sample count N | yes | no | no |
+
+Without the factor N, the weight of 1 is not directly comparable with
+LeJEPA's. We did not test a pooled or rescaled version with this encoder,
+so this result may understate SIGReg.
 
 ## Test results
 
 | Model | test linear alpha | test linear zeta | test linear mean | test kNN mean | Receipt file hash |
 |---|---|---|---|---|---|
-| Final model (v6 encoder + team criterion) | 0.0270 | 0.1092 | **0.0681** | **0.0719** | 7abc81f94db4 |
+| Ours, without flip (v6 encoder + team criterion) | 0.0270 | 0.1092 | **0.0681** | **0.0719** | 7abc81f94db4 |
 | No-anti-collapse control (v6 encoder) | 0.2396 | 0.2428 | 0.2412 | 0.2787 | b01c463eb113 |
 | SIGReg baseline (v6 encoder) | 0.2755 | 0.3276 | 0.3016 | 0.4511 | 22ba26361014 |
 | VICReg baseline (v6 encoder) | 0.2530 | 0.5910 | 0.4220 | 0.3877 | a98700149fc8 |
 
-Comparisons, with arithmetic: the final model's 0.0681 linear is 3.54x
+Comparisons, with arithmetic: our 0.0681 linear (without flip) is 3.54x
 lower than the best retrained baseline (no-anti-collapse: 0.2412 / 0.0681),
 and 4.43x and 6.20x lower than SIGReg (0.3016 / 0.0681) and VICReg
 (0.4220 / 0.0681). On kNN: 3.88x, 6.27x and 5.39x respectively (0.2787 /
 0.0719, 0.4511 / 0.0719, 0.3877 / 0.0719). With the encoder held fixed,
 the training criterion is the differentiator.
 
-The v6 encoder alone does not explain the final model's score. The same
+The v6 encoder alone does not explain our model's score. The same
 VICReg loss trained on the previous shared encoder scored 0.2708 linear /
 0.3073 kNN (Slurm job 55824, receipt file hash 118ebfd61b11); with the v6
 encoder it scores 0.4220 / 0.3877, worse on both. The encoder's benefit is
 criterion-dependent: what wins is the criterion + encoder combination, not
 the encoder by itself.
 
-Validation split, same ordering: final model 0.0703 linear / 0.0832 kNN;
+Validation split, same ordering: ours without flip 0.0703 linear / 0.0832 kNN;
 no-anti-collapse 0.2100 / 0.2463; SIGReg 0.2816 / 0.3586; VICReg 0.4290 /
 0.3248.
 
@@ -77,7 +97,8 @@ training log's printed resolved config shows the three encoder flags on.
 
 Config per arm below; shared values: 4 input frames, 30 epochs, batch size 8
 accumulating to effective global batch 256, lr 1e-3 on a cosine schedule
-with 2 warmup epochs, weight decay 0.05, Gaussian input noise std 1.0 during
+with 0 warmup steps (the configs request 2 epochs, but the code skips
+warmup for this dataset), weight decay 0.05, Gaussian input noise std 1.0 during
 training only, seed 42, the full training split (12,950 windows over 175
 trajectories; validation 1,776 / 24, test 1,924 / 26), no warm start, no
 labels. Evaluation: frozen encoder, fixed mean pooling, official
@@ -99,9 +120,8 @@ the cuda12.6.2 singularity image. The three retrains ran in parallel
 
 Total: 31.1 A100-hours for the three retrains (10.624 + 10.210 + 10.03
 gpu-hours per the trainers' own accounting), delivered in about 10.7 hours
-of wall time. The final model trained under the same partition and
-protocol (Slurm job 83496); its artifacts live on the ishan branch at
-results/a100/ishan_v6_30ep/.
+of wall time. Our model without flip trained under the same partition and
+protocol (Slurm job 83496); its artifacts are in results/a100/ishan_v6_30ep/.
 
 ## Artifacts
 
