@@ -31,8 +31,8 @@ These are the earlier baseline runs, before we changed the encoder. All use 4 fr
 | Model | Val linear | Val kNN | Test linear | Test kNN | Source |
 | --- | ---: | ---: | ---: | ---: | --- |
 | No anti-collapse ‡ | 0.661 | 0.624 | not scored | not scored | [notes](docs/arm-noanti-results.md) |
-| VICReg | 0.2591 | 0.2406 | 0.2708 | 0.3073 | [notes](docs/VICREG_RESULTS.md) |
-| SIGReg, weight 20 | 0.3132 | 0.4217 | 0.2693 | 0.5223 | [embeddings](results/a100/original_baselines/sigreg_seed42_ep29.npz), [test log](results/logs/score-59734.out) |
+| VICReg | 0.2591 | 0.2406 | 0.2708 | 0.3073 | [notes](docs/VICREG_RESULTS.md), [training log](results/logs/jepa-55824.out) |
+| SIGReg, weight 20 | 0.3132 | 0.4217 | 0.2693 | 0.5223 | [embeddings](results/a100/original_baselines/sigreg_seed42_ep29.npz), [training log](results/logs/sigreg-58470.out), [test log](results/logs/score-59734.out) |
 
 ‡ Scored with our own probe script instead of `score.py`, so it is not exactly comparable.
 
@@ -185,7 +185,7 @@ Our criterion costs more because each step also encodes a distant window and a f
 
 ## Reproducibility notes
 
-- **Seed:** 42 for Python, NumPy and PyTorch, recorded in the training log. cuDNN may pick different kernels during training, so reruns can differ slightly. Evaluation uses deterministic cuDNN.
+- **Seed:** 42 for Python, NumPy and PyTorch in every run. The current code prints it at startup. Most of the saved logs, including the final model's, do not show it, because those runs used a version that set the seed without printing it. cuDNN may pick different kernels during training, so reruns can differ slightly. Evaluation uses deterministic cuDNN.
 - **No pretrained weights and no other data.** Only the training split updates the encoder, and labels are used only by the probes.
 - **Learning-rate warmup:** the configs request 2 epochs, but the code skips it for this dataset. Every model trained with 0 warmup steps.
 - **SIGReg:** our baseline corrects two issues in the provided loss. It tests every spatial token instead of 8 flattened samples, and it draws new random directions at each step. Like the provided code, it omits the sample-size factor used in the official [LeJEPA code](https://github.com/rbalestr-lab/lejepa), so its weight is not directly comparable with LeJEPA's. The main table uses weight 1; the earlier run on the provided encoder used 20. We did not test weight 20, or a pooled version, with the final encoder, so this result may understate SIGReg.
