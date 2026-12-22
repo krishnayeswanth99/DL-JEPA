@@ -1,0 +1,74 @@
+ckpt dir: /scratch/jjf8979/fall26/checkpoints/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4
+data dir: /scratch/jjf8979/data/active_matter
+out: /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4
+config: /scratch/jjf8979/DL-JEPA/configs/train_activematter_fall26.yaml
+/ext3/miniforge3/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+encoder /scratch/jjf8979/fall26/checkpoints/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4/ConvEncoder_29.pth (2.06M params), frozen
+num_frames 4, stride 1, resolution 224, in_chans 11
+[train] 12950 windows from 175 trajectories in 45 files (T=81, raw 256x256 -> 224)
+/ext3/miniforge3/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+  return F.conv3d(
+  encoder output (32, 128, 14, 14) -> pooled (32, 128)
+  50/405 batches, 27s
+  100/405 batches, 51s
+  150/405 batches, 74s
+  200/405 batches, 98s
+  250/405 batches, 121s
+  300/405 batches, 145s
+  350/405 batches, 168s
+  400/405 batches, 191s
+[val] 1776 windows from 24 trajectories in 16 files (T=81, raw 256x256 -> 224)
+  encoder output (32, 128, 14, 14) -> pooled (32, 128)
+  50/56 batches, 26s
+[test] 1924 windows from 26 trajectories in 21 files (T=81, raw 256x256 -> 224)
+  encoder output (32, 128, 14, 14) -> pooled (32, 128)
+  50/61 batches, 26s
+saved features to /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4
+  score.py [train] 12950 rows, d=128, e.g. active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5:0:0
+  score.py [val] 1776 rows, d=128, e.g. active_matter_L_10.0_zeta_1.0_alpha_-3.0.hdf5:0:0
+  score.py [test] 1924 rows, d=128, e.g. active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5:0:0
+wrote score.py input /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4/pooled-slow-svreg-v4.npz (num_frames=4)
+{
+  "n": {
+    "train": 12950,
+    "val": 1776,
+    "test": 1924
+  },
+  "dim": 128,
+  "collapse": {
+    "rankme_train": 13.958493251521638,
+    "frac_dims_std_below_1e-3": 0.0
+  }
+}
+linear lr=0.001 wd=0: val mse 0.2028
+linear lr=0.001 wd=0.0001: val mse 0.2028
+linear lr=0.001 wd=0.001: val mse 0.2029
+linear lr=0.001 wd=0.01: val mse 0.2029
+linear lr=0.001 wd=0.1: val mse 0.2037
+linear lr=0.01 wd=0: val mse 0.1826
+linear lr=0.01 wd=0.0001: val mse 0.1826
+linear lr=0.01 wd=0.001: val mse 0.1827
+linear lr=0.01 wd=0.01: val mse 0.1840
+linear lr=0.01 wd=0.1: val mse 0.1935
+knn selected {'k': 10, 'metric': 'cosine', 'weighting': 'distance'}: val mse 0.1640
+score.py protocol: linear (ridge lambda=0.001) val mse 0.1359; kNN (k=5) val mse 0.1732
+{
+  "score_linear_val_mse": 0.13590987026691437,
+  "score_knn_val_mse": 0.17316047847270966,
+  "linear_val_mse": 0.18255259096622467,
+  "knn_val_mse": 0.16396936774253845,
+  "score_linear_test_mse": 0.15642842650413513,
+  "score_knn_test_mse": 0.21798820793628693,
+  "linear_test_mse": 0.17548081278800964,
+  "knn_test_mse": 0.1972614973783493
+}
+wrote /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4/results.json
+MSE on val
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4/pooled-slow-svreg-v4.npz  4    0.0171    0.2547  0.1359  0.001  0.0291  0.3171  0.1731   5
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v4/pooled-slow-svreg-v4.npz  4    0.0320    0.2809  0.1564  0.001  0.0316  0.4048  0.2182   5
+
+receipt pooled-slow-svreg-v4.npz  file 1ea37f2079cb  score.py da90da7af110  F 4  d 128  linear 0.1564  kNN 0.2182

@@ -1,0 +1,96 @@
+job 60692, restart 0, on b-19-11
+NVIDIA A100-SXM4-40GB, 40960 MiB
+ckpt dir: /scratch/jjf8979/fall26/checkpoints/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2
+total 202484
+-rw-r--r--. 1 jjf8979 jjf8979  8300263 Dec  6 07:31 ConvEncoder_1.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 10:39 ConvEncoder_11.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 11:17 ConvEncoder_13.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 11:55 ConvEncoder_15.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 12:33 ConvEncoder_17.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 13:11 ConvEncoder_19.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 13:49 ConvEncoder_21.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 14:26 ConvEncoder_23.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 15:04 ConvEncoder_25.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 15:42 ConvEncoder_27.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300478 Dec  6 16:20 ConvEncoder_29.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300263 Dec  6 08:08 ConvEncoder_3.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300263 Dec  6 08:46 ConvEncoder_5.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300263 Dec  6 09:24 ConvEncoder_7.pth
+-rw-r--r--. 1 jjf8979 jjf8979  8300263 Dec  6 10:02 ConvEncoder_9.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212052 Dec  6 07:31 ConvPredictor_1.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 10:39 ConvPredictor_11.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 11:17 ConvPredictor_13.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 11:55 ConvPredictor_15.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 12:33 ConvPredictor_17.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 13:11 ConvPredictor_19.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 13:49 ConvPredictor_21.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 14:26 ConvPredictor_23.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 15:04 ConvPredictor_25.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 15:42 ConvPredictor_27.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212071 Dec  6 16:20 ConvPredictor_29.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212052 Dec  6 08:08 ConvPredictor_3.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212052 Dec  6 08:46 ConvPredictor_5.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212052 Dec  6 09:24 ConvPredictor_7.pth
+-rw-r--r--. 1 jjf8979 jjf8979  3212052 Dec  6 10:02 ConvPredictor_9.pth
+-rw-r--r--. 1 jjf8979 jjf8979 34573455 Dec  6 16:20 last.pt
+ckpt dir: /scratch/jjf8979/fall26/checkpoints/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2
+data dir: /scratch/jjf8979/data/active_matter
+out: /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2
+config: /scratch/jjf8979/DL-JEPA/configs/train_activematter_fall26.yaml
+/ext3/miniforge3/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+encoder /scratch/jjf8979/fall26/checkpoints/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2/ConvEncoder_29.pth (2.06M params), frozen
+num_frames 4, stride 1, resolution 224, in_chans 11
+[train] 12950 windows from 175 trajectories in 45 files (T=81, raw 256x256 -> 224)
+/ext3/miniforge3/lib/python3.11/site-packages/torch/nn/modules/conv.py:730: UserWarning: Using padding='same' with even kernel lengths and odd dilation may require a zero-padded copy of the input be created (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/Convolution.cpp:1104.)
+  return F.conv3d(
+  encoder output (64, 128, 14, 14) -> pooled (64, 128)
+  50/203 batches, 44s
+  100/203 batches, 77s
+  150/203 batches, 109s
+  200/203 batches, 140s
+[val] 1776 windows from 24 trajectories in 16 files (T=81, raw 256x256 -> 224)
+  encoder output (64, 128, 14, 14) -> pooled (64, 128)
+[test] 1924 windows from 26 trajectories in 21 files (T=81, raw 256x256 -> 224)
+  encoder output (64, 128, 14, 14) -> pooled (64, 128)
+saved features to /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2
+  score.py [train] 12950 rows, d=128, e.g. active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5:0:0
+  score.py [val] 1776 rows, d=128, e.g. active_matter_L_10.0_zeta_1.0_alpha_-3.0.hdf5:0:0
+  score.py [test] 1924 rows, d=128, e.g. active_matter_L_10.0_zeta_1.0_alpha_-1.0.hdf5:0:0
+wrote score.py input /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2/pooled-slow-svreg-v2.npz (num_frames=4)
+{
+  "n": {
+    "train": 12950,
+    "val": 1776,
+    "test": 1924
+  },
+  "dim": 128,
+  "collapse": {
+    "rankme_train": 4.751495696626437,
+    "frac_dims_std_below_1e-3": 0.0
+  }
+}
+linear lr=0.001 wd=0: val mse 0.2840
+linear lr=0.001 wd=0.0001: val mse 0.2840
+linear lr=0.001 wd=0.001: val mse 0.2840
+linear lr=0.001 wd=0.01: val mse 0.2842
+linear lr=0.001 wd=0.1: val mse 0.2862
+linear lr=0.01 wd=0: val mse 0.2591
+linear lr=0.01 wd=0.0001: val mse 0.2591
+linear lr=0.01 wd=0.001: val mse 0.2591
+linear lr=0.01 wd=0.01: val mse 0.2599
+linear lr=0.01 wd=0.1: val mse 0.2698
+knn selected {'k': 20, 'metric': 'cosine', 'weighting': 'distance'}: val mse 0.2417
+score.py protocol: linear (ridge lambda=0.001) val mse 0.2019; kNN (k=10) val mse 0.2506
+{
+  "score_linear_val_mse": 0.201924130320549,
+  "score_knn_val_mse": 0.2506401538848877,
+  "linear_val_mse": 0.25907400250434875,
+  "knn_val_mse": 0.24166661500930786,
+  "score_linear_test_mse": 0.2027418613433838,
+  "score_knn_test_mse": 0.29740697145462036,
+  "linear_test_mse": 0.2842911183834076,
+  "knn_test_mse": 0.2758018374443054
+}
+wrote /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2/results.json
+results: /scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v2/results.json

@@ -27,7 +27,7 @@ Official protocol: `score.py --test` (z-scored features and labels, Ridge with �
 - **The v3-to-v4 differences are about the size of the sampling noise of 24 val / 26 test trajectories** (section 7, trajectory bootstrap). Only the val kNN gain is clearly outside the noise. Both v3 and v4 remain far ahead of v2 and VICReg on every probe and split.
 - **The tighter band did what it was designed to do, but less strongly than expected.** RankMe of the eval features rises from 11.2 to 14.0 (target was roughly 2x), the top direction now holds less of the variance during training (0.19 against 0.24), and PCs 7 to 10 carry 14% of the variance instead of 4%. The band stays active through the whole run instead of fading out as it did in v3.
 - **Cost:** prediction loss about 19% higher than v3 at the end, slowness about 20% weaker, α slightly worse on val. Compute is unchanged (9.60 A100-hours, 13.35 GB peak memory).
-- **Recommendation for the leaderboard: submit v4** (section 11). It wins on val on both probes, which is the pre-registered decision rule; the linear test difference against v3 is within noise.
+- **v4 is preferred over v3** (section 11). It wins on val on both probes, which is the pre-registered decision rule; the linear test difference against v3 is within noise.
 
 **Official receipt** (`pooled-slow-svreg-v4.txt`, same score.py hash `da90da7af110` as all earlier receipts, so all four runs are directly comparable):
 
@@ -413,21 +413,21 @@ The tighter band moved the ζ information into larger directions (top-8-PC ζ 0.
 
 ---
 
-## 11. Recommendation: submit v4
+## 11. v3 or v4: v4 is preferred
 
-The rule set before the run was: submit whichever of v3 and v4 has the lower **val** score.py mean, linear first, then kNN, and do not choose on test.
+The rule set before the run was: prefer whichever of v3 and v4 has the lower **val** score.py mean, linear first, then kNN, and do not choose on test.
 
 | score.py val mean | v3 | v4 | Lower |
 |---|---|---|---|
 | Linear | 0.148 | **0.136** | v4 |
 | kNN | 0.199 | **0.173** | v4 |
 
-**v4 wins on both val probes, so v4 is the submission.**
+**v4 wins on both val probes, so v4 is preferred over v3.**
 
 Points to be aware of:
-- **Linear test is 0.004 worse than v3 (0.1564 against 0.1528).** That difference is well within the bootstrap interval ([-0.020, +0.027]), and choosing v3 because of it would mean selecting on test, which the rule forbids. If the leaderboard reports only the linear test number, v4 and v3 are statistically indistinguishable on it; v4 is clearly better on kNN.
+- **Linear test is 0.004 worse than v3 (0.1564 against 0.1528).** That difference is well within the bootstrap interval ([-0.020, +0.027]), and choosing v3 because of it would mean selecting on test, which the rule forbids. On the linear test number alone, v4 and v3 are statistically indistinguishable; v4 is clearly better on kNN.
 - **Both runs are single-seed.** The ranking of v3 and v4 on linear could reverse with another seed. There is no time for additional seeds before the deadline (each run takes about 9.6 A100-hours plus queue time).
-- **Everything else needed for submission is ready:** the v4 encoder (`ConvEncoder_29.pth`, 2.06M parameters), the score.py input `pooled-slow-svreg-v4.npz` (file hash `1ea37f2079cb`) and the receipt above. The submission uses the same code as v3 plus two config values, which can be committed as `configs/train_activematter_pooled_slow_svreg_v4.yaml` from `v4_band_tight/pooled_slow_svreg_v4.diff`.
+- **v4 artifacts:** the v4 encoder (`ConvEncoder_29.pth`, 2.06M parameters), the score.py input `pooled-slow-svreg-v4.npz` (file hash `1ea37f2079cb`) and the receipt above. v4 uses the same code as v3 plus two config values, which can be committed as `configs/train_activematter_pooled_slow_svreg_v4.yaml` from `v4_band_tight/pooled_slow_svreg_v4.diff`.
 
 ### After the deadline
 1. Additional seeds for v3 and v4 to separate the band range from training noise.

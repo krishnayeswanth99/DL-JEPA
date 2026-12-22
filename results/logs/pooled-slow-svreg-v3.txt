@@ -1,0 +1,5 @@
+MSE on test
+file                      F  linear α  linear ζ  linear      λ   kNN α   kNN ζ     kNN   k
+/scratch/jjf8979/fall26/eval/active_matter-4frames-cnn-jepa-pooled-slow-svreg-v3/pooled-slow-svreg-v3.npz  4    0.0341    0.2714  0.1528  0.001  0.0263  0.4431  0.2347  10
+
+receipt pooled-slow-svreg-v3.npz  file 4df99cee9399  score.py da90da7af110  F 4  d 128  linear 0.1528  kNN 0.2347
