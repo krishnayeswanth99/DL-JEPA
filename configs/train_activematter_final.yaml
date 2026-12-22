@@ -1,0 +1,82 @@
+# Final model: Pooled Slow SVReg + flip/rotation invariance, on the final encoder.
+# Self-contained copy of every setting used for the reported run
+# (results/a100/exp_i_v6_flip05, receipt 74e630cf22e7).
+defaults:
+  - dataset: active_matter
+  - model: conv_small
+  - ft: linear
+
+dataset:
+  num_frames: 4
+
+model:
+  objective: "jepa"
+  loss: "pooled_slow_svreg"   # selects physics_jepa/pooled_slow_svreg.py in train.py
+  dims: [16, 32, 64, 128, 128]
+  num_res_blocks: [3, 3, 3, 9, 3]
+  encoder:                     # changes to the provided encoder (physics_jepa/utils/model_utils.py)
+    nematic_order: true        # 12th input channel: orientation-tensor eigenvalue gap
+    multiscale_fusion: true    # add pooled 28x28 features to the final 14x14 map
+    late_temporal_fusion: true # merge the last two time slices after the 28x28 stage
+
+train:
+  num_epochs: 30
+  batch_size: 8
+  target_global_batch_size: 256
+  report_every: 100
+  save_every: 2
+  include_labels: false
+  sim_coeff: 2
+  std_coeff: 40
+  cov_coeff: 2
+  bcs_coeff: 1
+  num_slices: 1024
+  predict_n_steps: false
+  lr_scheduler: "cosine"
+  lr_scheduler_warmup_epochs: 2   # no effect with this map-style dataset: the logs show 0 warmup steps
+  min_lr: 1e-6
+  lr: 1e-3
+  weight_decay: 0.05
+  noise_std: 1.0
+  run_name: "final"
+  distributed: false
+  flip_inv_coeff: 0.5    # pooled embedding invariant to flips/rotations (1 extra encoder pass)
+  # Criterion weights (physics_jepa/pooled_slow_svreg.py). sim_coeff above weights the prediction MSE.
+  # std_coeff / cov_coeff / bcs_coeff / num_slices are unused with this loss.
+  pooled_slow_svreg:
+    lam_tok: 10.0        # floor on token spread between clips
+    gamma_tok: 1.0
+    lam_glob: 10.0       # floor on pooled spread, the features the probes read
+    gamma_glob: 0.5
+    num_dirs: 512        # random directions per step
+    queue_rows: 512      # pooled rows kept within one accumulation window
+    min_glob_rows: 32
+    lam_band_glob: 5.0   # relative band: each direction's std within [0.7, 1.5] x the average
+    lam_band_slow: 5.0   # the same band on the slow channels only
+    band_low: 0.7
+    band_high: 1.5
+    beta: 0.5            # slowness between context and target
+    num_slow: 32         # slow block = last 32 of 128 channels
+    lam_barlow: 0.5      # Barlow Twins on the slow block of distant windows
+    barlow_lag: [12, 24] # difference in starting frame, in either direction
+    barlow_offdiag_weight: 0.2
+    min_barlow_pairs: 64
+    lam_spectral: 1.0    # floor on pooled covariance ranks 8-32
+    spectral_first_rank: 8
+    spectral_last_rank: 32
+    spectral_floor_fraction: 0.1
+
+ft:
+  task: "regression"
+  use_attentive_pooling: false
+  lr_scheduler: "cosine"
+  lr_scheduler_warmup_epochs: 2
+  min_lr: 0
+  lr: 1e-3
+  weight_decay: 0.01
+  noise_std: 0.0
+  run_name: "activematter-jepa-FT"
+  distributed: false
+
+out_path: "/scratch/${oc.env:USER}/fall26/checkpoints"
+cache_path: "/scratch/${oc.env:USER}/fall26/dataset_cache"

@@ -11,10 +11,10 @@
 #SBATCH --output=/scratch/%u/logs/%x-%j.out
 
 # Train one experiment, then run the probes and score.py (val and test) on it.
-#   sbatch --job-name=exp_a scripts/slurm/exp_1gpu.sbatch exp_a_slow64
+#   sbatch --job-name=final scripts/slurm/exp_1gpu.sbatch final
 # Submit from the repo root. A requeued job resumes from <run>/checkpoints/.../last.pt,
 # and evaluation runs only after training reaches its last epoch.
-# Evaluate only (no training): EVAL_ONLY=1 sbatch --job-name=eval_a scripts/slurm/exp_1gpu.sbatch exp_a_slow64
+# Evaluate only (no training): EVAL_ONLY=1 sbatch --job-name=eval_final scripts/slurm/exp_1gpu.sbatch final
 # Finds the env overlay, image and data itself; override with OVERLAY=..., SIF=..., THE_WELL_DATA_DIR=...,
 # and ENV_SETUP='source /ext3/...' if the overlay's Python is activated some other way.
 # Outputs: /scratch/$USER/fall26/exp/<name>/{train.log,checkpoints,eval/validation.txt,eval/test.txt}
@@ -22,7 +22,7 @@ NAME=${1:?usage: sbatch scripts/slurm/exp_1gpu.sbatch <experiment name>}
 export USER=${USER:-$(whoami)}
 
 REPO=${SLURM_SUBMIT_DIR:?}
-RUN_ROOT=${ISHAN_RUN_ROOT:-/scratch/$USER/fall26/exp/$NAME}
+RUN_ROOT=${RUN_ROOT:-/scratch/$USER/fall26/exp/$NAME}
 DATA_ROOT=${THE_WELL_DATA_DIR:-}
 if [[ -z "$DATA_ROOT" ]]; then
     for candidate in /scratch/$USER/data_root /scratch/$USER/data; do
@@ -70,7 +70,7 @@ mkdir -p "$SINGULARITY_CACHEDIR" "$SINGULARITY_TMPDIR" "$RUN_ROOT"
   elif [ -x /ext3/miniforge3/bin/python ]; then export PATH=/ext3/miniforge3/bin:\$PATH
   elif [ -x /ext3/miniconda3/bin/python ]; then export PATH=/ext3/miniconda3/bin:\$PATH
   fi
-  # Images such as Ubuntu 24.04 ship only python3; run_ishan.sh and score.py call python.
+  # Images such as Ubuntu 24.04 ship only python3; run.sh and score.py call python.
   if ! command -v python >/dev/null; then
     mkdir -p $RUN_ROOT/bin && ln -sf \"\$(command -v python3)\" $RUN_ROOT/bin/python
     export PATH=$RUN_ROOT/bin:\$PATH
@@ -78,10 +78,10 @@ mkdir -p "$SINGULARITY_CACHEDIR" "$SINGULARITY_TMPDIR" "$RUN_ROOT"
   echo \"python: \$(command -v python)\"
   python -c 'import torch; print(\"torch\", torch.__version__, \"cuda\", torch.cuda.is_available())'
   export THE_WELL_DATA_DIR=$DATA_ROOT
-  export ISHAN_RUN_ROOT=$RUN_ROOT
+  export RUN_ROOT=$RUN_ROOT
   export WANDB_MODE=\${WANDB_MODE:-offline}
   cd $REPO
   # EVAL_ONLY=1 skips training and evaluates the saved checkpoints (e.g. after a failed evaluate step).
-  if [ \"${EVAL_ONLY:-0}\" != 1 ]; then bash scripts/run_ishan.sh $NAME train; fi
-  bash scripts/run_ishan.sh $NAME evaluate
+  if [ \"${EVAL_ONLY:-0}\" != 1 ]; then bash scripts/run.sh $NAME train; fi
+  bash scripts/run.sh $NAME evaluate
 "

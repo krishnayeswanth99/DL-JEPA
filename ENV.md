@@ -60,7 +60,7 @@ set automatically in the training sbatch.
 ## Training
 
 ```bash
-cd /scratch/$USER/DL-JEPA && git checkout beibarys
+cd /scratch/$USER/DL-JEPA
 sbatch scripts/slurm/train_1gpu.sbatch configs/train_activematter_noanti.yaml          # real run
 sbatch scripts/slurm/train_1gpu.sbatch configs/train_activematter_noanti.yaml train.num_epochs=1 train.run_name=smoke-noanti  # smoke
 ```

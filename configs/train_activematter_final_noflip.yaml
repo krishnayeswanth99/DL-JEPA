@@ -1,0 +1,9 @@
+# The final model without flip invariance: the direct comparison with the three baselines,
+# which do not use flip either (results/a100/ishan_v6_30ep, receipt 7abc81f94db4).
+defaults:
+  - train_activematter_final
+  - _self_
+
+train:
+  run_name: "final_noflip"
+  flip_inv_coeff: 0.0
