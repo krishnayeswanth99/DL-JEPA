@@ -24,6 +24,20 @@ Mean squared error on z-scored labels, averaged over α and ζ, from the officia
 
 **Improved after the presentation deadline.** Our leaderboard entry and presentation used an earlier model on the provided encoder (test 0.1255 linear, 0.2002 kNN, receipt `0f3755569d56`). As discussed with the course TA, we kept improving the model after that deadline by changing the encoder and adding flip invariance. All models in the table above, including the baselines, were trained after it.
 
+### Baselines on the provided encoder
+
+These are the earlier baseline runs, before we changed the encoder. All use 4 frames, 30 epochs and seed 42.
+
+| Model | Val linear | Val kNN | Test linear | Test kNN | Source |
+| --- | ---: | ---: | ---: | ---: | --- |
+| No anti-collapse ‡ | 0.661 | 0.624 | not scored | not scored | [notes](docs/arm-noanti-results.md) |
+| VICReg | 0.2591 | 0.2406 | 0.2708 | 0.3073 | [notes](docs/VICREG_RESULTS.md) |
+| SIGReg, weight 20 | 0.3132 | 0.4217 | 0.2693 | 0.5223 | [embeddings](results/a100/original_baselines/sigreg_seed42_ep29.npz), [test log](results/logs/score-59734.out) |
+
+‡ Scored with our own probe script instead of `score.py`, so it is not exactly comparable.
+
+SIGReg uses weight 20 here and weight 1 in the main table, so the difference between those two rows is not due to the encoder alone.
+
 ### Collapse diagnostics
 
 Measured on the pooled training embeddings, which are what the probes read.
@@ -174,7 +188,7 @@ Our criterion costs more because each step also encodes a distant window and a f
 - **Seed:** 42 for Python, NumPy and PyTorch, recorded in the training log. cuDNN may pick different kernels during training, so reruns can differ slightly. Evaluation uses deterministic cuDNN.
 - **No pretrained weights and no other data.** Only the training split updates the encoder, and labels are used only by the probes.
 - **Learning-rate warmup:** the configs request 2 epochs, but the code skips it for this dataset. Every model trained with 0 warmup steps.
-- **SIGReg:** our baseline corrects two issues in the provided loss. It tests every spatial token instead of 8 flattened samples, and it draws new random directions at each step. Like the provided code, it omits the sample-size factor used in the official [LeJEPA code](https://github.com/rbalestr-lab/lejepa), so its weight of 1 is not directly comparable with LeJEPA's. We did not test a pooled or rescaled version with this encoder, so this result may understate SIGReg.
+- **SIGReg:** our baseline corrects two issues in the provided loss. It tests every spatial token instead of 8 flattened samples, and it draws new random directions at each step. Like the provided code, it omits the sample-size factor used in the official [LeJEPA code](https://github.com/rbalestr-lab/lejepa), so its weight is not directly comparable with LeJEPA's. The main table uses weight 1; the earlier run on the provided encoder used 20. We did not test weight 20, or a pooled version, with the final encoder, so this result may understate SIGReg.
 - **Changes to the course codebase:** see [`docs/baseline.diff`](docs/baseline.diff), taken against commit `bb77f7b`.
 
 ## Limitations

@@ -6,10 +6,13 @@ the orientation tensor's eigenvalue gap, computed on the clean windows
 before noise augmentation; a 1x1 conv fusing average-pooled fine-stage
 features into the final stage; and fusing the two remaining time slices at
 stage 3). Per the brief, every baseline retrained with that same encoder on
-the NYU HPC A100 partition before the comparison counts. Each retrain below
-differs from its original baseline in exactly two things: the encoder and
-the run name. The training losses, budgets and every other hyperparameter
-are inherited unchanged from the original arms' configs.
+the NYU HPC A100 partition before the comparison counts. The VICReg and
+no-anti-collapse retrains differ from their original baselines only in the
+encoder and the run name. The SIGReg retrain also differs in its weight: it
+uses bcs 1, from an earlier config whose run was cancelled (job 57013),
+while the original SIGReg baseline that was scored uses bcs 20 (job 58470,
+test 0.2693 linear / 0.5223 kNN, receipt 4cf6ed1fbacf). The two SIGReg
+scores therefore do not isolate the effect of the encoder.
 
 Terms: all scores are MSE from the course scorer `score.py` (hash
 da90da7af110) on z-scored labels, lower is better. "linear" is ridge
@@ -54,7 +57,7 @@ with the official [LeJEPA](https://arxiv.org/abs/2511.08544)
 | Statistic multiplied by sample count N | yes | no | no |
 
 Without the factor N, the weight of 1 is not directly comparable with
-LeJEPA's. We did not test a pooled or rescaled version with this encoder,
+LeJEPA's. We did not test bcs 20, or a pooled version, with this encoder,
 so this result may understate SIGReg.
 
 ## Test results
