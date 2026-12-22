@@ -112,6 +112,18 @@ bash scripts/run.sh final evaluate
 
 This is a separate process that loads the frozen encoder, exports embeddings and runs the probes. Official scores and receipts are written to `eval/validation.txt` and `eval/test.txt`. The ridge penalty and k are chosen on validation. Set `VALIDATION_ONLY=1` to leave the test split unscored.
 
+### Evaluate the released weights
+
+The final encoder (epoch 30, 8 MB) is in [`weights/ConvEncoder_29.pth`](weights/ConvEncoder_29.pth), so its scores can be checked without training:
+
+```bash
+python scripts/eval/eval_probe.py extract --repo . \
+  --config configs/train_activematter_final.yaml --ckpt-dir weights \
+  --data-dir "$THE_WELL_DATA_DIR/active_matter" \
+  --out runs/released/eval --score-npz runs/released/eval/final.npz --batch-size 32
+python score.py --test --data "$THE_WELL_DATA_DIR/active_matter" runs/released/eval/final.npz
+```
+
 ### On the NYU cluster
 
 Submit from the repository root. One job trains and evaluates, and it resumes if the node is preempted.
@@ -180,6 +192,7 @@ Our criterion costs more because each step also encodes a distant window and a f
 | [`configs/`](configs/) | Final, baseline and ablation configs |
 | [`scripts/run.sh`](scripts/run.sh), [`scripts/slurm/`](scripts/slurm/) | Launchers |
 | [`scripts/eval/eval_probe.py`](scripts/eval/eval_probe.py), [`score.py`](score.py) | Frozen-encoder evaluation and the official scorer |
+| [`weights/`](weights/) | Frozen encoder of the final model |
 | [`results/`](results/) | Embeddings, scores, receipts and logs |
 | [`docs/`](docs/) | Detailed notes on the dataset, baselines and earlier versions |
 | [`archive/`](archive/) | Early experiments, kept for reference |
